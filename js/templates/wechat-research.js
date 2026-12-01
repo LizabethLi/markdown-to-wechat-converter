@@ -72,7 +72,7 @@
                 blockquoteContent: (_m, content) => quote(content),
                 blockquote: (_m, text) => quote(`<p>${text}</p>`),
                 // Alt remains accessible; captions are explicit Markdown paragraphs below the image.
-                image: (_m, alt, src) => `<section style="margin:23px 0;width:100%;max-width:100%;"><img src="${escapeAttribute(src)}" alt="${escapeAttribute(alt)}" style="display:block;border-radius:4px;width:100%;max-width:100%;height:auto;margin:0 auto;"></section>`,
+                image: (_m, alt, src) => `<section style="margin:23px 0;width:100%;max-width:100%;"><img src="${escapeAttribute(src)}" alt="${escapeAttribute(alt)}" style="display:block;border-radius:4px;width:auto;max-width:100%;height:auto;margin:0 auto;"></section>`,
                 link: (_m, text, url) => `<a href="${escapeAttribute(url)}" target="_blank" rel="noopener noreferrer" style="color:${color.text};text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;">${text}</a>`,
                 inlineCode: (_m, code) => `<code style="background:${color.tint(0.1)};color:${color.text};padding:2px 5px;border-radius:3px;font-family:'SF Mono','Menlo',monospace;font-size:13px;">${code}</code>`,
                 hr: () => `<hr style="margin:28px 0;border:0;border-top:1px solid ${color.border(0.35)};">`,

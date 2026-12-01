@@ -16,12 +16,15 @@
 
 ## 渠道发布指南
 
+- [工具说明：功能、费用与隐私](https://lizabethli.github.io/markdown-to-wechat-converter/about/)
 - [Markdown 转微信公众号排版](https://lizabethli.github.io/markdown-to-wechat-converter/wechat/)
 - [Markdown to Substack Converter](https://lizabethli.github.io/markdown-to-wechat-converter/substack/)
 - [Markdown to LinkedIn Article Formatter](https://lizabethli.github.io/markdown-to-wechat-converter/linkedin/)
 - [Markdown to X Article and Thread Generator](https://lizabethli.github.io/markdown-to-wechat-converter/x-article-thread/)
 
 渠道页中的按钮会通过 `?channel=` 参数打开主转换器并预选对应渠道；进入编辑器后切换渠道不会刷新页面。
+
+产品说明与渠道页提供静态问答、JSON-LD、Markdown 替代版本、[llms.txt](https://lizabethli.github.io/markdown-to-wechat-converter/llms.txt) 和 sitemap，便于搜索与 AI 工具读取。修改公开页面后运行 `python3 scripts/build-discovery.py` 同步生成文件；维护、部署及 AI 来源访问统计说明见 [AI 搜索可发现性](docs/ai-discovery.md)。
 
 ---
 
@@ -64,7 +67,9 @@ X 推荐语和要点只会在点击 `✨ 生成 X Article + Thread` 后生成；
 
 - 支持标准 Markdown
 - WeChat 渠道支持模板化排版
-- 支持主题色切换与自定义颜色
+- 模板与颜色分开选择；颜色支持常用色和可点选的色盘，无需输入色号
+- 选好颜色后可「标为常用色」，保存在当前浏览器；在「我的常用色」中点选即可复用，再次点击收藏按钮可取消
+- 编辑区与预览区铺满工作区，中间竖线可拖拽调宽，双击恢复等宽；拖窄时操作项自动换行，左右栏头保持对齐，宽度比例会保存在当前浏览器
 - 支持数学公式（MathJax）
 - 支持 Mermaid 图表
 - 支持代码高亮
@@ -112,7 +117,7 @@ open index.html
 
 ### 科研精选模板
 
-在 WeChat 渠道打开「样式」，选择「科研精选」，再点击「加载示例」即可查看阅读清单样稿。切换模板保留当前主题色；「薄荷青」是现有可选颜色之一，也支持其他主题色与自定义色号。
+在 WeChat 渠道的「选模板」下拉框选择「科研精选」，再点击「加载示例」即可查看阅读清单样稿。「选颜色」可单独选择常用色，或点击「色盘选色」旁的色块直接挑选；选好后自动应用并保存在当前浏览器。切换模板保留当前颜色；「薄荷青」是现有可选颜色之一。
 
 - `#` 为带浅色背景与粗侧线的栏目标题，`##` 为二级标题，`###` 为论文或博客条目标题。
 - 正文使用 15px 字号；`**加粗**`、链接、标题底色与侧线随主题色变化。
@@ -196,6 +201,18 @@ markdown-to-wechat-converter/
   - 提醒文案
 
 这样后续新增渠道（比如 Medium、Notion、Slack）时，只需要新增一个 formatter adapter。
+
+---
+
+## 发布前的核心功能回归
+
+修改模板、渲染或复制流程时，要用相同输入对比待发布版本与上一个线上版本，覆盖原有模板和新增模板。
+
+1. 运行 `node --test tests/*.test.js`。
+2. 用本地 HTTP 服务打开 `tests/browser-wechat-core-regression.html`。它会在独立 iframe 中逐个模板检查：光标处拖图、同名 Obsidian 图片原位补全、粘贴图片、内嵌图片复制数据、真实 MathJax 公式渲染，以及代码高亮、换行和缩进。测试只捕获复制数据，不写入系统剪贴板。
+3. 对照新旧版本实际预览，检查小图不被放大、宽图适配、长公式和长代码的显示，再分别复制同一份图文到微信草稿中核对。
+
+自动检查通过不能代替真实浏览器拖拽与微信粘贴验收。核心功能出现异常或真实粘贴尚未验证时，暂停部署。
 
 ---
 

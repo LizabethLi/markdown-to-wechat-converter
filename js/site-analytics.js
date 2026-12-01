@@ -9,7 +9,8 @@ const SiteAnalytics = {
         'copy_failed',
         'translation_completed',
         'x_thread_generated',
-        'github_clicked'
+        'github_clicked',
+        'ai_referral'
     ]),
 
     allowedParameters: new Set([
@@ -17,11 +18,55 @@ const SiteAnalytics = {
         'language',
         'template',
         'copy_type',
-        'error_type'
+        'error_type',
+        'ai_source',
+        'entry_signal',
+        'landing_page'
     ]),
 
     onceKeys: new Set(),
     throttleTimestamps: new Map(),
+
+    // Best-effort click attribution, not evidence of AI crawling or citations.
+    // Never emit a raw referrer, URL, query string, or free-form UTM value.
+    aiSources: {
+        'chatgpt.com': 'chatgpt', 'chat.openai.com': 'chatgpt',
+        'perplexity.ai': 'perplexity', 'claude.ai': 'claude',
+        'gemini.google.com': 'gemini', 'copilot.microsoft.com': 'copilot'
+    },
+
+    getAiReferral: function(referrer, href) {
+        let destination;
+        try { destination = new URL(href); } catch (_) { return null; }
+        let source = '';
+        let signal = '';
+        if (referrer) {
+            try {
+                const origin = new URL(referrer);
+                if (origin.origin === destination.origin) return null;
+                if (!['https:', 'http:'].includes(origin.protocol)) return null;
+                const entry = Object.entries(this.aiSources).find(([host]) => origin.hostname === host || origin.hostname.endsWith('.' + host));
+                if (entry) { source = entry[1]; signal = 'referrer'; }
+            } catch (_) { /* Unknown or omitted referrers do not get classified. */ }
+        }
+        if (!source) {
+            const tag = (destination.searchParams.get('utm_source') || '').toLowerCase();
+            const aliases = { chatgpt: 'chatgpt', perplexity: 'perplexity', claude: 'claude', gemini: 'gemini', copilot: 'copilot', ...this.aiSources };
+            if (Object.prototype.hasOwnProperty.call(aliases, tag)) { source = aliases[tag]; signal = 'utm'; }
+        }
+        if (!source) return null;
+        const pathname = destination.pathname.replace(/^\/markdown-to-wechat-converter(?=\/|$)/, '') || '/';
+        const normalized = pathname.replace(/index\.html$/, '').replace(/\/$/, '') || '/';
+        const pages = { '/': 'converter', '/about': 'about', '/wechat': 'wechat', '/substack': 'substack', '/linkedin': 'linkedin', '/x-article-thread': 'x' };
+        if (!Object.prototype.hasOwnProperty.call(pages, normalized)) return null;
+        return { ai_source: source, entry_signal: signal, landing_page: pages[normalized] };
+    },
+
+    trackAiReferral: function() {
+        if (typeof window === 'undefined' || typeof document === 'undefined' || !window.location) return false;
+        const parameters = this.getAiReferral(document.referrer, window.location.href);
+        return parameters ? this.trackOnce('ai_referral', 'entry', parameters) : false;
+    },
 
     sanitizeParameters: function(parameters = {}) {
         return Object.entries(parameters).reduce((safe, [key, value]) => {
@@ -71,4 +116,5 @@ if (typeof module !== 'undefined' && module.exports) {
 
 if (typeof window !== 'undefined') {
     window.SiteAnalytics = SiteAnalytics;
+    SiteAnalytics.trackAiReferral();
 }

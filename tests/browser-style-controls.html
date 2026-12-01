@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>Template and color controls integration</title></head>
+<body>
+<pre id="result" data-status="running">RUNNING</pre>
+<iframe id="app" src="../" style="position:absolute;left:-10000px;width:1160px;height:900px;border:0"></iframe>
+<script>
+const result = document.getElementById('result');
+const frame = document.getElementById('app');
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+const waitFor = async predicate => {
+    const started = Date.now();
+    while (!predicate()) {
+        if (Date.now() - started > 15000) throw new Error('Timed out waiting for preview');
+        await new Promise(resolve => setTimeout(resolve, 30));
+    }
+};
+frame.addEventListener('load', async () => {
+    try {
+        let win = frame.contentWindow;
+        let doc = frame.contentDocument;
+        await waitFor(() => win.App?.isInitialized);
+        const template = doc.getElementById('templateSelect');
+        const panel = doc.getElementById('themePanel');
+        const button = doc.getElementById('themeButton');
+        const picker = doc.getElementById('customColorInput');
+        const input = doc.getElementById('markdownInput');
+        const source = '# 标题\n\n## 章节\n\n一段**加粗文字**。\n\n> 引用内容';
+        assert(!panel.contains(template), 'Template selection is still inside the color panel');
+        assert(picker.type === 'color' && !panel.querySelector('input[type="text"]'), 'Color still requires a code');
+        assert(panel.querySelectorAll('button[data-theme]').length === 8, 'Missing preset colors');
+        input.value = source;
+        await win.UIController.updateOutput();
+        button.click();
+        panel.querySelector('[data-theme="blue"]').click();
+        assert(picker.value === '#2563eb', 'Picker does not follow preset');
+        assert(button.getAttribute('aria-expanded') === 'false', 'Preset did not close popup');
+        template.value = 'wechat-editorial';
+        template.dispatchEvent(new win.Event('change', {bubbles:true}));
+        await waitFor(() => doc.getElementById('htmlOutput').value.includes('data-wechat-template="editorial"'));
+        assert(win.UIController.currentTheme === 'blue', 'Template overwrote chosen color');
+        button.click();
+        picker.value = '#a34bd1';
+        picker.dispatchEvent(new win.Event('input', {bubbles:true}));
+        await waitFor(() => doc.getElementById('htmlOutput').value.includes('#a34bd1'));
+        assert(panel.style.display === 'block', 'Picker closed during color selection');
+        assert(template.value === 'wechat-editorial' && input.value === source, 'Color changed template or article');
+        assert(win.localStorage.getItem('wechat-converter-custom-color') === '#a34bd1', 'Color was not saved');
+        assert(!panel.querySelector('[aria-pressed="true"]'), 'Preset still selected for spectrum color');
+        doc.dispatchEvent(new win.KeyboardEvent('keydown', {key:'Escape', bubbles:true}));
+        assert(panel.style.display === 'none' && doc.activeElement === button, 'Escape did not close popup and restore focus');
+        button.click();
+        input.click();
+        assert(button.getAttribute('aria-expanded') === 'false', 'Outside click left popup open');
+        button.click();
+        const channel = doc.getElementById('channelSelect');
+        channel.value = 'substack';
+        channel.dispatchEvent(new win.Event('change', {bubbles:true}));
+        assert(doc.getElementById('wechatStyleControls').hidden && panel.style.display === 'none', 'WeChat controls leaked into another channel');
+        channel.value = 'wechat';
+        channel.dispatchEvent(new win.Event('change', {bubbles:true}));
+        assert(!doc.getElementById('wechatStyleControls').hidden && win.UIController.customColor === '#a34bd1', 'Channel switch lost color');
+        const create = doc.getElementById('customTemplateButton');
+        if (create) {
+            assert(!panel.contains(create), 'Template creation is still in the color panel');
+            create.click();
+            assert(!doc.getElementById('customTemplateModal').hidden, 'Template creation no longer opens');
+            win.CustomTemplateUI.close();
+        }
+        const reload = async () => {
+            await new Promise(resolve => {
+                frame.addEventListener('load', resolve, {once:true});
+                win.location.reload();
+            });
+            win = frame.contentWindow;
+            doc = frame.contentDocument;
+            await waitFor(() => win.App?.isInitialized);
+        };
+        await reload();
+        assert(win.UIController.getCurrentThemeColor() === '#a34bd1', 'Reload lost color');
+        assert(doc.getElementById('customColorInput').value === '#a34bd1', 'Reload showed a stale picker');
+        assert(doc.getElementById('templateSelect').value === 'wechat-editorial', 'Reload lost template');
+        assert(doc.getElementById('styleSummary').textContent === '色盘选色', 'Color summary is stale or includes a code');
+        for (const [saved, displayed] of [['#ab4','#aabb44'],['#33669980','#336699']]) {
+            win.localStorage.setItem('wechat-converter-custom-color', saved);
+            await reload();
+            assert(win.UIController.getCurrentThemeColor() === saved, 'Legacy stored color was changed');
+            assert(doc.getElementById('customColorInput').value === displayed, 'Legacy color is not reflected in picker');
+        }
+        result.dataset.status = 'passed';
+        result.textContent = JSON.stringify({status:'PASS', separateControls:true, nativeColorPicker:true, livePreview:true, independentChoices:true, preservedArticle:true, keyboardAndOutsideDismiss:true, channelVisibility:true, persistedChoices:true, legacyColors:true, customTemplateEntry:!!create});
+    } catch (error) {
+        result.dataset.status = 'failed';
+        result.textContent = JSON.stringify({status:'FAIL', message:error.message || String(error)});
+    }
+}, {once:true});
+</script>
+</body>
+</html>

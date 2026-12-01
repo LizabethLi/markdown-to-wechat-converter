@@ -149,6 +149,15 @@ a { color: var(--brand-dark); }
 .landing-cta h2 { margin: 0; font-size: clamp(30px, 4vw, 44px); }
 .landing-cta p { margin: 12px auto 24px; color: #c7c7dc; }
 .landing-footer { padding: 30px 0 44px; color: var(--muted); border-top: 1px solid var(--line); font-size: 14px; }
+.product-facts { margin: 18px 0 0; }
+.product-facts dt { margin-top: 14px; font-weight: 700; }
+.product-facts dd { margin: 4px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+.product-table-wrap { overflow-x: auto; }
+.product-table { width: 100%; border-collapse: collapse; background: var(--surface); text-align: left; }
+.product-table caption { text-align: left; margin-bottom: 12px; color: var(--muted); }
+.product-table th, .product-table td { padding: 16px; border: 1px solid var(--line); vertical-align: top; min-width: 150px; }
+.product-table thead { background: var(--accent); }
+.landing-section > p + p { margin-top: 16px; }
 
 @media (max-width: 820px) {
     .landing-header, .landing-footer { align-items: flex-start; flex-direction: column; }

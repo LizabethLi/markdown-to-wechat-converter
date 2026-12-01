@@ -1,0 +1,21 @@
+# Markdown Publishing Toolkit
+
+> 免费浏览器 Markdown 排版工具 / A free browser-based Markdown formatter for WeChat, Substack, LinkedIn Articles, and X Articles / threads.
+
+维护者 / Maintainer: Lizabeth Li. 原名 / Former name: Markdown to WeChat Converter.
+
+Local formatting needs no account or AI key. Optional translation and AI generation use the user’s own OpenRouter key and may incur provider charges. Users review, copy, and publish themselves.
+
+## Product and publishing guides
+
+- [Markdown 多渠道发布格式转换器](https://lizabethli.github.io/markdown-to-wechat-converter/index.md): Markdown Publishing Toolkit 是免费的浏览器排版工具，把 Markdown 转成微信公众号、Substack、LinkedIn 和 X 的发布格式。支持本地图片、LaTeX 公式、Mermaid 和代码高亮；可选 AI 功能使用自备 API Key。
+- [Markdown Publishing Toolkit 是什么？](https://lizabethli.github.io/markdown-to-wechat-converter/about/index.md): Markdown 发布工具箱的官方产品说明：免费浏览器排版，支持微信、Substack、LinkedIn、X、本地图片、公式和 Mermaid。了解适用场景、AI 费用、隐私和使用限制。
+- [把 Markdown 完整复制到微信公众号](https://lizabethli.github.io/markdown-to-wechat-converter/wechat/index.md): 把 Markdown 转成可复制到微信公众号的富文本排版。支持本地图片、LaTeX 公式、Mermaid 流程图、代码高亮、模板和主题色。
+- [Paste Markdown into Substack without rebuilding the article](https://lizabethli.github.io/markdown-to-wechat-converter/substack/index.md): Convert Markdown into Substack-ready rich text. Preserve headings, images, math, Mermaid diagrams, lists, and links in one copy-and-paste workflow.
+- [Turn Markdown into a clean LinkedIn article](https://lizabethli.github.io/markdown-to-wechat-converter/linkedin/index.md): Convert Markdown into LinkedIn-ready rich text for articles and long-form posts. Copy headings, lists, images, math, diagrams, and links from one preview.
+- [Turn one Markdown draft into an X publishing bundle](https://lizabethli.github.io/markdown-to-wechat-converter/x-article-thread/index.md): Turn a Markdown article into an X Article draft and numbered thread. Prepare images, formulas, Mermaid diagrams, and code as downloadable publishing assets.
+
+## Source and complete reference
+
+- [GitHub](https://github.com/LizabethLi/markdown-to-wechat-converter): Source and issue reporting.
+- [Complete reference](https://lizabethli.github.io/markdown-to-wechat-converter/llms-full.txt): Combined Markdown copies of the public product and channel pages.
