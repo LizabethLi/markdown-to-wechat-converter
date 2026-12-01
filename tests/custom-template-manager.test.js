@@ -34,6 +34,97 @@ test('unsupported Chrome AI returns a manual fallback instead of throwing', asyn
     assert.equal(result.mapping.paragraph, 'style-3');
 });
 
+test('a stalled availability check times out without starting a model session', async () => {
+    const manager = freshModule();
+    const states = [];
+    let created = false;
+    const result = await manager.classifyCandidates(candidates, {
+        availability: () => new Promise(() => {}),
+        create() { created = true; }
+    }, null, { timeoutMs: 10, onState: stage => states.push(stage) });
+    assert.equal(result.reason, 'timeout');
+    assert.equal(result.mode, 'manual');
+    assert.equal(result.mapping.paragraph, 'style-3');
+    assert.equal(created, false);
+    assert.deepEqual(states, ['checking']);
+});
+
+test('a model arriving after timeout is destroyed and cannot report late progress', async () => {
+    const manager = freshModule();
+    let resolveSession;
+    let signal;
+    let progress;
+    let destroyed = 0;
+    let prompted = 0;
+    const receivedProgress = [];
+    const states = [];
+    const result = await manager.classifyCandidates(candidates, {
+        async availability() { return 'downloadable'; },
+        create(options) {
+            signal = options.signal;
+            options.monitor({ addEventListener(_event, callback) { progress = callback; } });
+            progress({ loaded: 0.4 });
+            return new Promise(resolve => { resolveSession = resolve; });
+        }
+    }, value => receivedProgress.push(value), { timeoutMs: 10, onState: stage => states.push(stage) });
+    assert.equal(result.reason, 'timeout');
+    assert.equal(signal.aborted, true);
+    progress({ loaded: 1 });
+    resolveSession({ destroy() { destroyed++; }, prompt() { prompted++; } });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(destroyed, 1);
+    assert.equal(prompted, 0);
+    assert.deepEqual(receivedProgress, [0.4]);
+    assert.deepEqual(states, ['checking', 'downloading']);
+});
+
+test('stalled inference times out, aborts its signal, and releases the model', async () => {
+    const manager = freshModule();
+    let destroyed = 0;
+    let signal;
+    const states = [];
+    const result = await manager.classifyCandidates(candidates, {
+        async availability() { return 'available'; },
+        async create() {
+            return {
+                prompt(_prompt, options) { signal = options.signal; return new Promise(() => {}); },
+                destroy() { destroyed++; }
+            };
+        }
+    }, null, { timeoutMs: 10, onState: stage => states.push(stage) });
+    assert.equal(result.reason, 'timeout');
+    assert.equal(signal.aborted, true);
+    assert.equal(destroyed, 1);
+    assert.deepEqual(states, ['checking', 'loading', 'classifying']);
+});
+
+test('manual cancellation ends a stalled model load without waiting for timeout', async () => {
+    const manager = freshModule();
+    const controller = new AbortController();
+    let notifyStarted;
+    const started = new Promise(resolve => { notifyStarted = resolve; });
+    const pending = manager.classifyCandidates(candidates, {
+        async availability() { return 'available'; },
+        create() { notifyStarted(); return new Promise(() => {}); }
+    }, null, { signal: controller.signal });
+    await started;
+    controller.abort();
+    const result = await pending;
+    assert.equal(result.reason, 'cancelled');
+    assert.equal(result.mode, 'manual');
+});
+
+test('an already cancelled request never calls Chrome AI', async () => {
+    const manager = freshModule();
+    const controller = new AbortController();
+    controller.abort();
+    const result = await manager.classifyCandidates(candidates, {
+        availability() { assert.fail('must not check availability'); },
+        create() { assert.fail('must not create a model session'); }
+    }, null, { signal: controller.signal });
+    assert.equal(result.reason, 'cancelled');
+});
+
 test('Chrome AI classification uses structured output and normalizes unknown candidate ids', async () => {
     const CustomTemplateManager = freshModule();
     let availabilityOptions = null;
@@ -213,4 +304,56 @@ test('compiled custom templates extend a base template and render safe role styl
     assert.match(styles.paragraph(null, 'Body'), /line-height:1\.9/);
     assert.match(styles.blockquote(null, 'Quote'), /<blockquote style=/);
     assert.equal(styles.bold(null, 'Bold'), '<strong>Bold</strong>');
+});
+
+test('semantic heading levels, frequent body text, and inline emphasis remain separate', () => {
+    const manager = freshModule();
+    const source = manager.buildCandidatesFromSnapshots([
+        { role: 'h2', sample: '章节', textLength: 2, style: { fontSize: '20px' } },
+        { role: 'h3', sample: '小标题', textLength: 3, style: { fontSize: '17px' } },
+        ...Array.from({length: 4}, () => ({ role: 'paragraph', sample: '正文', textLength: 30, style: { fontSize: '15px', letterSpacing: '0.1px', backgroundColor: 'rgb(255, 255, 255)' } })),
+        { role: 'paragraph', sample: '作者简介', textLength: 100, style: { fontSize: '14px', fontStyle: 'italic' } },
+        { role: 'bold', sample: '重点', textLength: 2, style: { fontWeight: '700', color: 'rgb(98, 48, 178)' } }
+    ]);
+    const mapping = manager.defaultMapping(source);
+    const definition = manager.buildDefinition('原文样式', source, mapping);
+    assert.equal(mapping.h1, '');
+    assert.equal(mapping.blockquote, '');
+    assert.equal(definition.styles.h2.fontSize, '20px');
+    assert.equal(definition.styles.h3.fontSize, '17px');
+    assert.equal(definition.styles.paragraph.fontSize, '15px');
+    assert.equal(definition.styles.paragraph.letterSpacing, '0.1px');
+    assert.equal(definition.styles.bold.color, 'rgb(98, 48, 178)');
+});
+
+test('styles differing only in spacing are retained beyond the first ten candidates', () => {
+    const manager = freshModule();
+    const source = manager.buildCandidatesFromSnapshots(Array.from({length: 14}, (_, i) => ({
+        role: 'paragraph', sample: '中文排版', textLength: 4,
+        style: { fontSize: '15px', letterSpacing: `${i / 10}px`, marginBottom: `${i}px` }
+    })));
+    assert.equal(source.length, 14);
+    assert.equal(source.at(-1).style.letterSpacing, '1.3px');
+});
+
+test('Chinese fallback fonts and edited spacing survive save, export, import, and rendering', () => {
+    const manager = freshModule();
+    const fontFamily = '"PingFang SC", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif';
+    assert(fontFamily.length > 160);
+    const source = [{id: 'body', role:'paragraph', style:{fontSize:'15px',fontFamily,margin:'11px 0px 14px',marginBottom:'14px'}}];
+    const def = manager.buildDefinition('字体间距', source, {paragraph:'body'}, 'custom:typography', {
+        paragraph: {fontSize:'16px',lineHeight:'32px',letterSpacing:'0.5px',wordSpacing:'2px',marginBottom:'20px'},
+        bold: {color:'rgb(98, 48, 178)',fontWeight:'700'},
+        caption: {fontSize:'12px',fontStyle:'italic',textAlign:'center'},
+        hr: {borderTop:'1px solid rgb(233, 221, 251)',opacity:'0.85'}
+    });
+    const storage = memoryStorage();
+    manager.importDefinitions(manager.exportDefinitions([def]), storage);
+    const saved = manager.loadDefinitions(storage)[0];
+    assert.equal(saved.styles.paragraph.fontFamily, fontFamily);
+    const styles = manager.compileDefinition(saved, {getStyles:()=>({paragraph:(_m,text)=>`<p>${text}</p>`})}).getStyles();
+    assert.match(styles.paragraph(null,'正文'), /font-size:16px.*margin-bottom:20px.*letter-spacing:0.5px/);
+    assert.match(styles.bold(null,'重点'), /color:rgb\(98, 48, 178\)/);
+    assert.match(styles.paragraph(null,'<em>图 1｜说明</em>'), /font-size:12px/);
+    assert.match(styles.hr(), /opacity:0.85/);
 });

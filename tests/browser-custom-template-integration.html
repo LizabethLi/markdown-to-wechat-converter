@@ -58,7 +58,9 @@ document.getElementById('app').addEventListener('load', async event => {
     await win.CustomTemplateUI.analyze();
     assert(!win.__unsafeExecuted, 'pasted script executed');
     assert(doc.getElementById('customTemplateResult').hidden === false, 'result step stayed hidden');
-    assert(/本地 AI/.test(doc.getElementById('customTemplateStatus').textContent), 'AI path was not reported');
+    assert(/按原文结构/.test(doc.getElementById('customTemplateStatus').textContent), 'Semantic styles were not recognized directly');
+    const aiResult = await win.CustomTemplateManager.classifyCandidates(win.CustomTemplateUI.candidates.map(({role, ...candidate}) => candidate), win.LanguageModel);
+    assert(aiResult.mode === 'ai', 'Flattened styles did not use structured AI classification');
     doc.getElementById('customTemplateName').value = '浏览器测试模板';
     win.CustomTemplateUI.save();
     assert(paste.innerHTML === '', 'pasted source remained in the hidden dialog after save');
@@ -88,16 +90,16 @@ document.getElementById('app').addEventListener('load', async event => {
     assert(win.TemplateManager.get(savedId), 'imported template was not registered');
 
     win.CustomTemplateUI.open();
-    paste.innerHTML = '<p style="font-size:16px;line-height:1.8">手动回退正文</p>';
+    paste.innerHTML = '<div style="font-size:16px;line-height:1.8">手动回退正文</div>';
     win.LanguageModel = undefined;
     await win.CustomTemplateUI.analyze();
     assert(/手动/.test(doc.getElementById('customTemplateStatus').textContent), 'manual fallback was not shown');
 
     win.CustomTemplateUI.open();
     paste.innerHTML = `
-      <h1 style="font-size:24px">标题</h1>
-      <h2 style="font-size:18px">小标题</h2>
-      <p style="font-size:15px">足够长的正文内容用于低置信度回退测试</p>`;
+      <div style="font-size:24px">标题</div>
+      <div style="font-size:18px">小标题</div>
+      <div style="font-size:15px">足够长的正文内容用于低置信度回退测试</div>`;
     win.LanguageModel = {
       async availability() { return 'available'; },
       async create() { return { async prompt() { return JSON.stringify({h1:'missing',h2:'',h3:'',paragraph:'',blockquote:''}); }, destroy() {} }; }

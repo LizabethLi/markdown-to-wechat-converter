@@ -37,6 +37,7 @@
                 const themeButton = appDocument.getElementById('themeButton');
                 const themePanel = appDocument.getElementById('themePanel');
                 assert(!styleControls.hidden, 'WeChat style controls should be visible');
+                assert(!themePanel.contains(appDocument.getElementById('templateSelect')), 'Template and color should be separate');
                 themeButton.click();
                 assert(themePanel.style.display === 'block', 'Style panel did not open');
 

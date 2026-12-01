@@ -112,7 +112,7 @@ test('English output opens translator settings without focusing the API key fiel
     }
 });
 
-test('selecting a template applies its preferred theme and refreshes the preview', async () => {
+test('selecting a template preserves the chosen color and refreshes the preview', async () => {
     const originalTemplateManager = global.TemplateManager;
     const originalAppConfig = global.AppConfig;
     const originalTheme = UIController.currentTheme;
@@ -134,12 +134,13 @@ test('selecting a template applies its preferred theme and refreshes the preview
     UIController.updateThemeUI = () => {};
     UIController.updateStyleSummary = () => {};
     UIController.updateOutput = () => { previewUpdates += 1; };
+    UIController.currentTheme = 'blue';
 
     try {
         await UIController.handleTemplateChange('wechat-editorial');
 
         assert.equal(selectedTemplate, 'wechat-editorial');
-        assert.equal(UIController.currentTheme, 'paper');
+        assert.equal(UIController.currentTheme, 'blue');
         assert.equal(previewUpdates, 1);
     } finally {
         global.TemplateManager = originalTemplateManager;

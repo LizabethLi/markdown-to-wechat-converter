@@ -6,14 +6,19 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function() {
     const STORAGE_KEY = 'wechat-custom-templates-v1';
     const MAX_TEMPLATES = 20;
-    const ROLES = ['h1', 'h2', 'h3', 'paragraph', 'blockquote'];
+    const ROLES = ['h1', 'h2', 'h3', 'paragraph', 'blockquote', 'bold', 'italic', 'link', 'caption', 'hr'];
     const SAFE_PROPERTIES = new Set([
         'color', 'backgroundColor', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle',
-        'lineHeight', 'letterSpacing', 'textAlign', 'textDecoration', 'textIndent',
+        'lineHeight', 'letterSpacing', 'wordSpacing', 'textAlign', 'textDecoration', 'textIndent', 'opacity',
+        'textDecorationLine', 'textDecorationColor', 'textDecorationStyle', 'textDecorationThickness',
         'margin', 'marginTop', 'marginRight', 'marginBottom', 'marginLeft',
         'padding', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
         'border', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft',
         'borderColor', 'borderStyle', 'borderWidth', 'borderRadius', 'boxShadow',
+        'borderTopColor', 'borderTopStyle', 'borderTopWidth',
+        'borderRightColor', 'borderRightStyle', 'borderRightWidth',
+        'borderBottomColor', 'borderBottomStyle', 'borderBottomWidth',
+        'borderLeftColor', 'borderLeftStyle', 'borderLeftWidth',
         'display', 'width', 'maxWidth', 'minWidth', 'height', 'maxHeight',
         'verticalAlign', 'whiteSpace', 'wordBreak', 'overflowWrap', 'boxSizing'
     ]);
@@ -46,7 +51,7 @@
         for (const [property, rawValue] of Object.entries(style)) {
             if (!SAFE_PROPERTIES.has(property)) continue;
             const value = String(rawValue || '').trim();
-            if (!value || value.length > 160 || DANGEROUS_CSS.test(value)) continue;
+            if (!value || value.length > (property === 'fontFamily' ? 512 : 160) || DANGEROUS_CSS.test(value)) continue;
             clean[property] = value;
         }
         return clean;
@@ -70,51 +75,66 @@
     function defaultMapping(candidates) {
         const list = Array.isArray(candidates) ? candidates : [];
         if (!list.length) return Object.fromEntries(ROLES.map(role => [role, '']));
-        const bySize = [...list].sort((a, b) => fontSize(b) - fontSize(a));
-        const paragraph = [...list].sort((a, b) => (b.textLength || 0) - (a.textLength || 0))[0];
-        const quote = list.find(candidate => {
-            const style = candidate.style || {};
-            return !!(style.backgroundColor || style.borderLeft || style.padding);
+        const mapping = Object.fromEntries(ROLES.map(role => [role, '']));
+        const mostUsed = items => [...items].sort((a, b) =>
+            (b.totalTextLength || b.textLength || 0) - (a.totalTextLength || a.textLength || 0))[0];
+        ROLES.forEach(role => { mapping[role] = mostUsed(list.filter(c => c.role === role))?.id || ''; });
+        const untyped = list.filter(candidate => !candidate.role);
+        const paragraph = list.find(candidate => candidate.id === mapping.paragraph) || mostUsed(untyped);
+        if (!mapping.paragraph) mapping.paragraph = paragraph?.id || '';
+        // Only infer roles for flattened markup. Semantic h2/h3 must keep their
+        // original level, and a missing h1 or quote must remain unassigned.
+        const bySize = [...untyped].filter(c => c !== paragraph && fontSize(c) > fontSize(paragraph))
+            .sort((a, b) => fontSize(b) - fontSize(a));
+        ['h1', 'h2', 'h3'].forEach((role, index) => {
+            if (!mapping[role]) mapping[role] = bySize[index]?.id || '';
         });
-        return normalizeMapping({
-            h1: bySize[0] && bySize[0].id,
-            h2: bySize[1] && bySize[1].id,
-            h3: bySize[2] && bySize[2].id,
-            paragraph: paragraph && paragraph.id,
-            blockquote: quote && quote.id
-        }, list);
+        const quote = untyped.find(candidate => {
+            const style = candidate.style || {};
+            const background = style.backgroundColor;
+            return !bySize.includes(candidate) && !!(style.borderLeft
+                || (background && !/^(?:#fff(?:fff)?|white|rgb\(255,\s*255,\s*255\)|rgba\(0,\s*0,\s*0,\s*0\))$/i.test(background)));
+        });
+        if (!mapping.blockquote) mapping.blockquote = quote?.id || '';
+        return normalizeMapping(mapping, list);
     }
 
-    function buildCandidatesFromSnapshots(snapshots, limit = 10) {
+    function buildCandidatesFromSnapshots(snapshots, limit = 60) {
         const groups = new Map();
         for (const snapshot of Array.isArray(snapshots) ? snapshots : []) {
             const style = sanitizeStyle(snapshot && snapshot.style);
             if (!Object.keys(style).length) continue;
-            const signature = JSON.stringify(style);
+            const role = ROLES.includes(snapshot.role) ? snapshot.role : '';
+            const signature = role + JSON.stringify(Object.entries(style).sort(([a], [b]) => a.localeCompare(b)));
             const textLength = Math.max(0, Number(snapshot.textLength) || 0);
             const sample = String(snapshot.sample || '').replace(/\s+/g, ' ').trim().slice(0, 80);
             const existing = groups.get(signature);
             if (!existing) {
-                groups.set(signature, { sample, textLength, style });
-            } else if (textLength > existing.textLength) {
-                existing.sample = sample;
-                existing.textLength = textLength;
+                groups.set(signature, { sample, textLength, totalTextLength: textLength, count: 1, role, style });
+            } else {
+                existing.totalTextLength += textLength;
+                existing.count++;
+                if (textLength > existing.textLength) {
+                    existing.sample = sample;
+                    existing.textLength = textLength;
+                }
             }
         }
-        return Array.from(groups.values()).slice(0, Math.max(1, Number(limit) || 10)).map((candidate, index) => ({
+        return Array.from(groups.values()).slice(0, Math.max(1, Number(limit) || 60)).map((candidate, index) => ({
             id: `style-${index + 1}`,
             ...candidate
         }));
     }
 
-    function buildDefinition(name, candidates, mapping, id) {
+    function buildDefinition(name, candidates, mapping, id, overrides = {}) {
         const list = Array.isArray(candidates) ? candidates : [];
         const normalized = normalizeMapping(mapping, list);
         const byId = new Map(list.map(candidate => [candidate.id, candidate]));
         const styles = {};
         ROLES.forEach(role => {
             const candidate = byId.get(normalized[role]);
-            if (candidate) styles[role] = sanitizeStyle(candidate.style);
+            const style = sanitizeStyle({ ...(candidate ? candidate.style : {}), ...overrides[role] });
+            if (Object.keys(style).length) styles[role] = style;
         });
         return {
             schemaVersion: 1,
@@ -234,12 +254,25 @@
                     h2: (css) => (_m, text) => `<h2 style="${css}">${text}</h2>`,
                     h3: (css) => (_m, text) => `<h3 style="${css}">${text}</h3>`,
                     paragraph: (css) => (_m, text) => String(text || '').trim() ? `<p style="${css}">${text}</p>` : '',
-                    blockquote: (css) => (_m, text) => `<blockquote style="${css}"><p style="margin:0;">${text}</p></blockquote>`
+                    blockquote: (css) => (_m, text) => `<blockquote style="${css}"><p style="margin:0;">${text}</p></blockquote>`,
+                    bold: (css) => (_m, text) => `<strong style="${css}">${text}</strong>`,
+                    italic: (css) => (_m, text) => `<em style="${css}">${text}</em>`,
+                    link: (css) => (_m, text, url) => `<a href="${escapeHtmlAttribute(url)}" style="${css}">${text}</a>`,
+                    caption: (css) => (_m, text) => `<p style="${css}">${text}</p>`,
+                    hr: (css) => () => `<hr style="${css}">`
                 };
                 ROLES.forEach(role => {
                     const css = escapeHtmlAttribute(toCss(normalized.styles[role]));
                     if (css && renderers[role]) styles[role] = renderers[role](css);
                 });
+                if (normalized.styles.caption) {
+                    const body = styles.paragraph;
+                    styles.paragraph = (_m, text) => {
+                        const plain = String(text || '').replace(/<[^>]*>/g, '').trim();
+                        return /^(?:图(?:\s*\d+|[：:｜|])|Figure\b|Fig\.)/i.test(plain)
+                            ? styles.caption(null, text) : body(null, text);
+                    };
+                }
                 return styles;
             }
         };
@@ -268,8 +301,9 @@
         };
     }
 
-    async function classifyCandidates(candidates, languageModel, onProgress) {
+    async function classifyCandidates(candidates, languageModel, onProgress, controls = {}) {
         const fallback = { mode: 'manual', reason: 'unsupported', mapping: defaultMapping(candidates) };
+        if (controls.signal && controls.signal.aborted) return { ...fallback, reason: 'cancelled' };
         if (!languageModel || typeof languageModel.availability !== 'function' || typeof languageModel.create !== 'function') {
             return fallback;
         }
@@ -277,42 +311,81 @@
             expectedInputs: [{ type: 'text', languages: ['en'] }],
             expectedOutputs: [{ type: 'text', languages: ['en'] }]
         };
+        const controller = new AbortController();
         let session;
+        let finished = false;
+        let timedOut = false;
+        const destroy = value => {
+            try { if (value && typeof value.destroy === 'function') value.destroy(); } catch (_) {}
+        };
+        const cancel = () => controller.abort();
+        const cancelled = new Promise((_, reject) => {
+            controller.signal.addEventListener('abort', () => reject(new Error('AI classification cancelled')), { once: true });
+        });
+        // Bound each await even if a browser implementation ignores AbortSignal.
+        const wait = promise => Promise.race([promise, cancelled]);
+        const timeoutMs = Number.isFinite(controls.timeoutMs) && controls.timeoutMs > 0 ? controls.timeoutMs : 30000;
+        const timer = setTimeout(() => { timedOut = true; cancel(); }, timeoutMs);
+        if (controls.signal) controls.signal.addEventListener('abort', cancel, { once: true });
+        const notifyState = state => {
+            if (!finished && !controller.signal.aborted && typeof controls.onState === 'function') controls.onState(state);
+        };
         try {
-            const availability = await languageModel.availability(options);
+            notifyState('checking');
+            const availability = await wait(languageModel.availability(options));
             if (availability === 'unavailable') return fallback;
-            session = await languageModel.create({
+            if (controller.signal.aborted) return { ...fallback, reason: timedOut ? 'timeout' : 'cancelled' };
+            notifyState(availability === 'downloadable' || availability === 'downloading' ? 'downloading' : 'loading');
+            session = await wait(Promise.resolve(languageModel.create({
                 ...options,
+                signal: controller.signal,
                 monitor(monitor) {
                     if (!monitor || typeof monitor.addEventListener !== 'function') return;
                     monitor.addEventListener('downloadprogress', event => {
-                        if (typeof onProgress === 'function') onProgress(Number(event.loaded) || 0);
+                        if (!finished && !controller.signal.aborted && typeof onProgress === 'function') {
+                            onProgress(Math.min(1, Math.max(0, Number(event.loaded) || 0)));
+                        }
                     });
                 }
-            });
+            })).then(created => {
+                if (finished || controller.signal.aborted) {
+                    destroy(created);
+                    throw new Error('AI session arrived after cancellation');
+                }
+                return created;
+            }));
             const fingerprints = (candidates || []).map(candidate => ({
                 id: candidate.id,
+                role: candidate.role || '',
                 textLength: Number(candidate.textLength) || 0,
                 style: sanitizeStyle(candidate.style)
             }));
             const prompt = [
                 'Classify each visual style fingerprint from a rich-text article.',
-                'Return the candidate id best suited for h1, h2, h3, paragraph, and blockquote.',
+                `Return the candidate id best suited for these roles: ${ROLES.join(', ')}.`,
+                'Preserve explicit semantic roles. Do not invent a heading level or quote absent from the source.',
                 'Use an empty string when no candidate fits. Base the decision only on style and text length.',
                 JSON.stringify(fingerprints)
             ].join('\n');
-            const result = await session.prompt(prompt, { responseConstraint: responseSchema() });
+            notifyState('classifying');
+            const result = await wait(session.prompt(prompt, { responseConstraint: responseSchema(), signal: controller.signal }));
             const parsed = JSON.parse(result);
             const mapping = normalizeMapping(parsed, candidates);
+            ROLES.forEach(role => {
+                if (candidates.some(candidate => candidate.role === role)) mapping[role] = fallback.mapping[role];
+            });
             const required = [mapping.h1, mapping.h2, mapping.paragraph];
             if (required.some(id => !id) || new Set(required).size !== required.length) {
                 return { mode: 'manual', reason: 'low-confidence', mapping: defaultMapping(candidates) };
             }
             return { mode: 'ai', reason: '', mapping };
         } catch (error) {
-            return { mode: 'manual', reason: 'error', error, mapping: defaultMapping(candidates) };
+            return { ...fallback, reason: timedOut ? 'timeout' : controller.signal.aborted ? 'cancelled' : 'error', error };
         } finally {
-            if (session && typeof session.destroy === 'function') session.destroy();
+            finished = true;
+            clearTimeout(timer);
+            if (controls.signal) controls.signal.removeEventListener('abort', cancel);
+            destroy(session);
         }
     }
 
