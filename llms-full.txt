@@ -1,0 +1,518 @@
+# Markdown Publishing Toolkit — complete public reference
+
+<!-- Generated from https://lizabethli.github.io/markdown-to-wechat-converter/; edit the public HTML and run scripts/build-discovery.py. -->
+
+# Markdown 多渠道发布格式转换器
+
+Markdown Publishing Toolkit 是免费的浏览器排版工具，把 Markdown 转成微信公众号、Substack、LinkedIn 和 X 的发布格式。支持本地图片、LaTeX 公式、Mermaid 和代码高亮；可选 AI 功能使用自备 API Key。
+
+## 功能、费用与隐私
+
+[查看官方产品说明](https://lizabethli.github.io/markdown-to-wechat-converter/about/)
+
+## 渠道指南
+
+- [wechat](https://lizabethli.github.io/markdown-to-wechat-converter/wechat/)
+- [substack](https://lizabethli.github.io/markdown-to-wechat-converter/substack/)
+- [linkedin](https://lizabethli.github.io/markdown-to-wechat-converter/linkedin/)
+- [x-article-thread](https://lizabethli.github.io/markdown-to-wechat-converter/x-article-thread/)
+
+
+---
+
+<!-- Generated from https://lizabethli.github.io/markdown-to-wechat-converter/about/; edit the public HTML and run scripts/build-discovery.py. -->
+
+功能 · 费用 · 隐私
+
+# Markdown Publishing Toolkit 是什么？
+
+Markdown Publishing Toolkit（Markdown 发布工具箱，原名 Markdown to WeChat Converter）是一款免费的浏览器排版工具。它把一份 Markdown 文稿转换为微信公众号、Substack、LinkedIn 和 X Article / Thread 使用的格式，由你检查、复制并发布。
+
+[开始转换 Markdown](https://lizabethli.github.io/markdown-to-wechat-converter/)[查看常见问题](https://lizabethli.github.io/markdown-to-wechat-converter/about/#faq)
+
+## 产品信息
+
+**维护者**: [Lizabeth Li](https://github.com/LizabethLi)
+
+**运行方式**: 浏览器静态网页，无需注册本工具账号
+
+**基本费用**: 本地排版免费；可选模型调用按 API 服务商计费
+
+**项目地址**: [GitHub 源码与问题反馈](https://github.com/LizabethLi/markdown-to-wechat-converter)
+
+**信息核对日期**: 2026 年 12 月 1 日
+
+## 可以转换成哪些平台的格式？
+
+选择目标平台后，工具生成对应的预览和复制内容。最终排版仍由目标平台的编辑器处理。
+
+| 渠道 | 输出内容 | 发布方式 |
+| --- | --- | --- |
+| [微信公众号](https://lizabethli.github.io/markdown-to-wechat-converter/wechat/) | 带模板、主题色、图片、LaTeX 公式、Mermaid 和代码高亮的富文本 | 复制样式，再粘贴到公众号编辑器 |
+| [Substack](https://lizabethli.github.io/markdown-to-wechat-converter/substack/) | 文章富文本；公式、图表和表格在复制时转换为可移植图片 | 复制富文本，粘贴后检查图片与字体 |
+| [LinkedIn](https://lizabethli.github.io/markdown-to-wechat-converter/linkedin/) | 独立的 Article 文章预览，保留标题、列表、强调和链接 | 复制到 LinkedIn Articles，发布前确认格式 |
+| [X Article + Thread](https://lizabethli.github.io/markdown-to-wechat-converter/x-article-thread/) | Article 草稿、编号 Thread 和可导出的图像素材；推荐语与展开要点可选 AI 生成 | 复制文章和 Thread，手动上传图像；Articles 资格由 X 决定 |
+
+## 适合什么样的写作流程？
+
+### 技术文章与研究笔记
+
+原稿包含数学公式、Mermaid 流程图或代码块，需要转换为目标平台能粘贴的内容。
+
+### Obsidian 与本地图片
+
+从 Markdown 编辑器复制文稿，再选择或拖入本地附件。单独复制附件文件名不会把图片文件一起带过来。
+
+### 同一文稿多渠道发布
+
+保留 Markdown 原稿，分别检查不同渠道的输出，也可以选择中文原稿或英文译稿。
+
+## 费用和数据如何处理？
+
+本地格式转换免费，不需要注册本工具账号，也不需要 AI API Key。它不会替你登录发布平台或购买平台订阅。
+
+普通排版和本地图片处理在浏览器中进行。启用英文翻译或 AI 生成时，相关文本会发送给你配置的 OpenRouter 及所选模型服务商，可能产生 API 费用。API Key 保存在当前浏览器的本地存储中。
+
+页面使用 Google Analytics 统计访问和非内容型操作事件；项目的事件代码不发送文章正文、图片内容或 API Key。远程图片和第三方渲染依赖可能需要联网加载。
+
+## 使用边界
+
+- 工具负责格式准备，发布前需要在目标平台校对；它不提供账号托管、定时发布或自动发文。
+
+- 部分远程图片禁止跨域读取，可能需要手动上传。平台也可能调整粘贴行为。
+
+- Substack 和 LinkedIn 的表格、公式与图表可能转换为图片，不能保证粘贴后仍可逐字编辑。
+
+- 浏览器 AI Agent 可在支持 WebMCP 的环境中调用转换工具。WebMCP 是实验性能力，普通排版不依赖它。
+
+## 常见问题
+
+### Markdown 发布工具箱免费吗？
+
+本地 Markdown 排版和复制免费。英文翻译与 AI 生成使用你自己的 OpenRouter API Key，模型服务商可能收费；目标平台的订阅费用也不包含在工具中。
+
+### 不配置 AI 可以使用吗？
+
+可以。中文原稿的排版、模板预览和复制不需要 AI。英文翻译以及 X 推荐语和展开 Thread 的 AI 生成需要相应 API 配置。
+
+### 它会自动发布到公众号、Substack、LinkedIn 或 X 吗？
+
+不会。工具生成预览和可复制内容，你需要自行粘贴到对应平台、检查并发布。
+
+### 如何把 Obsidian 的本地图片一起复制？
+
+粘贴 Markdown 后，根据缺图提示选择、拖入或粘贴相应图片文件。工具解析附件后，富文本复制会尽量把图片本体一起写入剪贴板。
+
+### 文章会被上传到服务器吗？
+
+普通排版在浏览器中处理，正文和本地图片不会上传到本项目服务器。启用翻译或 AI 生成后，相关文本会发送给你配置的 OpenRouter 和模型服务商。
+
+### 可以在哪里查看源码或反馈问题？
+
+项目由 Lizabeth Li 维护。源码和问题反馈入口是 GitHub 仓库 LizabethLi/markdown-to-wechat-converter，可附上复现步骤反馈排版或复制问题。
+
+## Product summary in English
+
+Markdown Publishing Toolkit is a free browser-based Markdown formatter maintained by Lizabeth Li. It prepares copyable publishing formats for WeChat Official Accounts, Substack, LinkedIn Articles, and X Articles / threads. It supports local images, LaTeX math, Mermaid diagrams, and code highlighting. Users review the result and publish it themselves.
+
+Local formatting requires no account or AI key. Optional translation and AI generation send the relevant text to the user's configured OpenRouter model and may incur API charges. The tool does not schedule posts, log in to publishing accounts, or publish automatically.
+
+
+---
+
+<!-- Generated from https://lizabethli.github.io/markdown-to-wechat-converter/wechat/; edit the public HTML and run scripts/build-discovery.py. -->
+
+微信公众号排版
+
+# 把 Markdown 完整复制到微信公众号
+
+保留标题、图片、LaTeX 公式、Mermaid 流程图和代码高亮，在预览中确认效果后一次复制。
+
+[立即转换 Markdown](https://lizabethli.github.io/markdown-to-wechat-converter/?channel=wechat)[查看使用步骤](https://lizabethli.github.io/markdown-to-wechat-converter/wechat/#how-it-works)
+
+article.md
+
+```
+# 技术文章
+
+公式：$E=mc^2$
+
+Mermaid：A --> B
+
+![示意图](image.png)
+```
+
+## 为技术内容保留真正重要的格式
+
+普通粘贴经常丢掉公式、流程图和代码样式。转换器会先渲染，再生成适合公众号编辑器的富文本。
+
+### 图片一起复制
+
+支持粘贴、拖入或选择本地图片，编辑区保持短引用，复制时再写入图片本体。
+
+### 公式与 Mermaid
+
+MathJax 公式和 Mermaid 图表会渲染为可复制的视觉内容，而不是源码字符。
+
+### 模板与代码高亮
+
+选择排版模板和主题色，代码块使用适合公众号的内联高亮样式。
+
+## 三步完成发布排版
+
+1
+
+### 粘贴 Markdown
+
+从 Obsidian 或编辑器粘贴正文；缺失的本地图片按提示选择同名文件。
+
+2
+
+### 检查微信预览
+
+调整模板和主题色，确认图片、公式、图表和代码块均正常显示。
+
+3
+
+### 复制样式
+
+点击“复制样式”，再粘贴到微信公众号编辑器并做最后校对。
+
+## 使用前需要知道
+
+- Obsidian 的本地附件引用不会携带图片文件，需要选择或拖入同名文件。
+
+- 部分远程图片禁止跨域读取时，工具会保留地址并提示。
+
+- 发布前仍应在公众号编辑器中检查最终样式和图片加载状态。
+
+## 常见问题
+
+### 可以复制本地图片吗？
+
+可以。直接粘贴、拖入或添加图片。图片只保存在当前浏览器页面，不会上传到服务器。
+
+### 为什么 Obsidian 的 Pasted image 没显示？
+
+复制 Markdown 时只带来了附件名。选择对应本地图片后，预览和复制会使用图片本体。
+
+### 公式和 Mermaid 会变成源码吗？
+
+在微信渠道中它们会先渲染，再作为可复制视觉内容写入富文本。
+
+### 如何把 Markdown 转成微信公众号排版？
+
+在 Markdown Publishing Toolkit 中选择 WeChat，粘贴 Markdown 并补齐本地图片，检查模板预览后点击“复制样式”，再粘贴到公众号编辑器。
+
+### 不配置 API Key 可以使用微信排版吗？
+
+可以。中文原稿的微信排版、图片处理和复制在浏览器中完成，不需要 AI API Key；英文翻译等可选功能需要自己的 OpenRouter 配置。
+
+## 开始整理下一篇公众号文章
+
+无需上传正文，也无需登录微信公众号。
+
+[打开微信转换器](https://lizabethli.github.io/markdown-to-wechat-converter/?channel=wechat)
+
+
+---
+
+<!-- Generated from https://lizabethli.github.io/markdown-to-wechat-converter/substack/; edit the public HTML and run scripts/build-discovery.py. -->
+
+Substack formatting
+
+# Paste Markdown into Substack without rebuilding the article
+
+Turn one Markdown draft into portable rich text, including headings, lists, links, images, math, and Mermaid diagrams.
+
+[Convert Markdown for Substack](https://lizabethli.github.io/markdown-to-wechat-converter/?channel=substack)[See the workflow](https://lizabethli.github.io/markdown-to-wechat-converter/substack/#how-it-works)
+
+newsletter.md
+
+```
+# A technical newsletter
+
+A clear **opening idea**.
+
+- Evidence
+- Implication
+- Next step
+
+Math: $E=mc^2$
+```
+
+## A format-first workflow for newsletters
+
+Keep writing in Markdown. The converter prepares a Substack-specific preview and a rich clipboard payload.
+
+### Portable rich text
+
+Headings, emphasis, lists, links, and images are copied from the rendered preview instead of raw Markdown.
+
+### Math, diagrams, and tables
+
+MathJax, Mermaid, and Markdown tables are converted into portable images before the rich copy is created.
+
+### Chinese or English
+
+Keep the original Chinese article or generate a single English version through your own OpenRouter configuration.
+
+## From draft to Substack in three steps
+
+1
+
+### Add your Markdown
+
+Paste the draft and attach any unresolved local images referenced by Obsidian.
+
+2
+
+### Review the preview
+
+Confirm headings, links, images, formulas, and diagrams before copying.
+
+3
+
+### Copy rich content
+
+Use “Copy rich content,” paste into Substack, and complete the final editorial check.
+
+## Know the boundaries
+
+- Remote image hosts that block browser access may prevent the image binary from entering the clipboard.
+
+- Substack does not provide a native table block, so Markdown tables are copied as images.
+
+- A publication can choose custom title and body fonts, while the converter previews Substack's default article theme.
+
+- The tool formats content; it does not sign in, schedule, or publish on your behalf.
+
+## Frequently asked questions
+
+### Does Substack support raw Markdown paste?
+
+Markdown structures may be interpreted inconsistently. This tool copies the rendered result as rich content instead of relying on Substack to parse the source.
+
+### Can formulas and Mermaid diagrams survive paste?
+
+They are rendered first and converted into portable visual assets for the clipboard workflow.
+
+### Is my draft uploaded?
+
+Local formatting runs in the browser; your article and local images are not uploaded to this project’s server. If you enable translation or AI generation, the relevant text is sent to your configured OpenRouter model provider.
+
+### How do I convert Markdown for Substack?
+
+Choose Substack in Markdown Publishing Toolkit, paste the Markdown draft, attach unresolved local images, review the preview, and copy the rich content into Substack.
+
+### Is the Substack converter free?
+
+Local formatting and copying are free and require no account with this tool. Optional translation uses your own OpenRouter key and may incur model provider charges.
+
+## Prepare your next Substack draft
+
+Keep Markdown as your source of truth and copy a publish-ready version.
+
+[Open the Substack converter](https://lizabethli.github.io/markdown-to-wechat-converter/?channel=substack)
+
+
+---
+
+<!-- Generated from https://lizabethli.github.io/markdown-to-wechat-converter/linkedin/; edit the public HTML and run scripts/build-discovery.py. -->
+
+LinkedIn article formatting
+
+# Turn Markdown into a clean LinkedIn article
+
+Write once in Markdown, review a faithful rich-text preview, then copy the article into LinkedIn without rebuilding every section.
+
+[Format for LinkedIn](https://lizabethli.github.io/markdown-to-wechat-converter/?channel=linkedin)[See the workflow](https://lizabethli.github.io/markdown-to-wechat-converter/linkedin/#how-it-works)
+
+article.md
+
+```
+# What we learned
+
+A concise **opening claim**.
+
+## Three findings
+1. Clear context
+2. Concrete evidence
+3. Useful takeaway
+```
+
+## Preserve the structure of a long-form idea
+
+The converter now gives LinkedIn its own channel and Article-style preview while reusing the stable Markdown parser.
+
+### Article hierarchy
+
+Carry headings, paragraphs, emphasis, lists, quotes, and links from the rendered result.
+
+### Visual technical content
+
+Images, formulas, Mermaid diagrams, and Markdown tables are prepared as portable visuals.
+
+### One-language output
+
+Publish the original Chinese version or an English version without combining both into one article.
+
+## A short publishing workflow
+
+1
+
+### Paste the draft
+
+Bring in the Markdown source and resolve any local image attachments.
+
+2
+
+### Review the structure
+
+Check the article hierarchy, visuals, and chosen language in the preview.
+
+3
+
+### Copy and refine
+
+Paste into LinkedIn, then add the final hook, CTA, mentions, and hashtags for your audience.
+
+## Know the boundaries
+
+- LinkedIn applies its own Article typography after paste; the preview models that platform style.
+
+- LinkedIn does not expose a native table format, so Markdown tables are copied as images.
+
+- Remote images with restrictive cross-origin policies may need manual upload.
+
+- The formatter does not publish automatically and does not access your LinkedIn account.
+
+## Frequently asked questions
+
+### Why are LinkedIn and Substack separate channels?
+
+They can reuse the Markdown parser, but each platform applies a different Article design after paste. Separate channels let the preview model the actual destination.
+
+### Can I use this for a normal LinkedIn post?
+
+Yes for drafting and plain formatting, but very long content is better suited to LinkedIn Articles and platform limits still apply.
+
+### Does the tool send content to LinkedIn?
+
+No. It prepares content in your browser and places it on the clipboard. You control the final paste and publication.
+
+### How do I format Markdown for LinkedIn Articles?
+
+Choose LinkedIn in Markdown Publishing Toolkit, paste your Markdown, review the Article preview, and copy the rich content into the LinkedIn editor. Check the final formatting before publishing.
+
+### Do I need an AI API key?
+
+No key is needed for local formatting of the original draft. Optional English translation requires your own OpenRouter API key and may incur provider charges.
+
+## Prepare a structured LinkedIn article
+
+Keep the source in Markdown and spend your editing time on the idea.
+
+[Open the LinkedIn formatter](https://lizabethli.github.io/markdown-to-wechat-converter/?channel=linkedin)
+
+
+---
+
+<!-- Generated from https://lizabethli.github.io/markdown-to-wechat-converter/x-article-thread/; edit the public HTML and run scripts/build-discovery.py. -->
+
+X Article + Thread
+
+# Turn one Markdown draft into an X publishing bundle
+
+Prepare the Article text, a numbered thread, and upload-ready assets for images, math, Mermaid diagrams, and code.
+
+[Build an X publishing bundle](https://lizabethli.github.io/markdown-to-wechat-converter/?channel=x-article-thread)[See the workflow](https://lizabethli.github.io/markdown-to-wechat-converter/x-article-thread/#how-it-works)
+
+publishing-bundle.txt
+
+```
+ARTICLE
+A structured long-form draft
+
+THREAD
+1/4 Why this matters
+2/4 The core insight
+3/4 What changed
+4/4 Read the full article
+
+ASSETS
+01-diagram.png
+02-formula.png
+```
+
+## A workflow designed around X’s paste limitations
+
+X does not reliably accept rich clipboard visuals or code blocks. The converter separates copyable text from assets that need manual upload.
+
+### Article text
+
+Keep the long-form hierarchy as a clean draft that can be copied into the X Article editor.
+
+### Numbered thread
+
+Use a local fallback or OpenRouter-assisted recommendation and bullet-point thread, with posts kept within 280 characters.
+
+### Asset package
+
+Images, tables, formulas, Mermaid diagrams, and code are organized as numbered PNG assets for upload.
+
+## Publish with a clear sequence
+
+1
+
+### Add the article
+
+Paste Markdown and choose the output language. The editor creates a local preview immediately.
+
+2
+
+### Generate the bundle
+
+Optionally configure OpenRouter to create a recommendation and expanded thread outline.
+
+3
+
+### Copy text, upload assets
+
+Copy the Article and thread, then upload the numbered PNG assets at their matching placeholders.
+
+## Know the boundaries
+
+- X ignores or strips many rich clipboard elements, so visual assets require manual upload.
+
+- AI thread generation requires your own OpenRouter API key and only runs when requested.
+
+- X Articles require an eligible X subscription; availability is controlled by X.
+
+## Frequently asked questions
+
+### Why not copy tables, Mermaid, formulas, and code directly into X?
+
+The X editor does not reliably preserve those clipboard formats. Exporting them as numbered images produces a more predictable publishing workflow.
+
+### Is AI required?
+
+No. The page can create a local publishing preview. AI is optional for the recommendation and expanded thread plan.
+
+### Where is my OpenRouter key stored?
+
+It is saved in your browser’s local storage and sent only to OpenRouter when you explicitly request translation or X generation.
+
+### How do I turn Markdown into an X Article or thread?
+
+Choose X Article + Thread in Markdown Publishing Toolkit and review the local article preview. Optionally configure OpenRouter to generate a recommendation and expanded thread, then copy the text and upload exported visuals to X.
+
+### Does this tool include an X subscription or automatic posting?
+
+No. You publish the prepared content yourself. X controls Article access and any subscription requirements; this formatter does not provide an X subscription or publish to your account.
+
+## Build your next X Article package
+
+Separate the writing, the thread, and the upload assets before opening X.
+
+[Open the X formatter](https://lizabethli.github.io/markdown-to-wechat-converter/?channel=x-article-thread)

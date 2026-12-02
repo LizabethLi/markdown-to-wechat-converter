@@ -1,0 +1,97 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Custom template typography regression</title>
+<pre id="result">RUNNING</pre>
+<iframe id="app" src="../index.html" style="width:1200px;height:900px"></iframe>
+<script>
+const result = document.getElementById('result');
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+const waitFor = async check => {
+  const start = Date.now();
+  while (!check()) {
+    if (Date.now() - start > 10000) throw new Error('Timed out');
+    await new Promise(resolve => setTimeout(resolve, 30));
+  }
+};
+document.getElementById('app').addEventListener('load', async event => {
+  const win = event.currentTarget.contentWindow;
+  const doc = event.currentTarget.contentDocument;
+  try {
+    await waitFor(() => win.App?.isInitialized);
+    const ui = win.CustomTemplateUI;
+    const html = await (await fetch('fixtures/custom-template-wechat-excerpt.html')).text();
+    ui.open();
+    const paste = doc.getElementById('customTemplatePaste');
+    paste.textContent = html;
+    let modelCalled = false;
+    win.LanguageModel = {availability() {modelCalled = true; return new Promise(()=>{});}};
+    await ui.analyze();
+    assert(!modelCalled, 'Explicit source styles should not wait for AI');
+    assert(ui.mapping.h1 === '' && ui.mapping.blockquote === '', 'Absent headings and quotes must not be invented');
+    const expected = {
+      paragraph: {fontSize:'15px',lineHeight:'29.25px',letterSpacing:'0.1px',wordSpacing:'0px',marginTop:'11px',marginBottom:'14px'},
+      h2: {fontSize:'20px',lineHeight:'29px',fontWeight:'750',marginTop:'36px',marginBottom:'18px',borderLeftWidth:'4px',paddingLeft:'13px'},
+      h3: {fontSize:'17px',lineHeight:'27.2px',marginTop:'27px',marginBottom:'11px'},
+      bold: {color:'rgb(98, 48, 178)',fontWeight:'700',fontSize:'15px'},
+      caption: {fontSize:'12px',lineHeight:'19.8px',fontStyle:'italic',textAlign:'center',marginTop:'2px',marginBottom:'20px'}
+    };
+    const compare = (element, values, label) => {
+      assert(element, label + ': missing element');
+      const computed = win.getComputedStyle(element);
+      for (const [key,value] of Object.entries(values)) assert(computed[key] === value, `${label}: ${key} expected ${value}, got ${computed[key]}`);
+    };
+    for (const [role, values] of Object.entries(expected)) compare(doc.querySelector(`#customTemplatePreview [data-preview-role="${role}"]`), values, 'preview '+role);
+    assert(doc.querySelector('#customTemplatePreview h1').hidden, 'Preview should not show a fabricated large title');
+    const family = ui.selectedStyle('paragraph').fontFamily;
+    assert(family.includes('PingFang SC') && family.includes('Microsoft YaHei'), 'Chinese fallback fonts lost');
+    const input = (role, property) => doc.querySelector(`[data-custom-template-role="${role}"]`).parentElement.querySelector(`[data-style-property="${property}"]`);
+    assert(input('paragraph','fontFamily').value === family, 'Font family is not inspectable');
+    assert(input('paragraph','lineHeight').value === '29.25' && input('paragraph','letterSpacing').value === '0.1', 'Typography fields do not show source values');
+    const markdown = '## 章节标题\n\n### 小标题\n\n正文包含 **紫色强调** 与 *斜体*。\n\n*图 1｜独立图注*';
+    doc.getElementById('markdownInput').value = markdown;
+    doc.getElementById('customTemplateName').value = '完整中文样式';
+    const definition = ui.save();
+    await win.UIController.updateOutput();
+    await waitFor(() => doc.querySelector('#preview strong'));
+    const body = [...doc.querySelectorAll('#preview p')].find(el=>el.textContent.startsWith('正文'));
+    const caption = [...doc.querySelectorAll('#preview p')].find(el=>el.textContent.startsWith('图 1'));
+    compare(body, expected.paragraph, 'saved body');
+    compare(doc.querySelector('#preview h2'), expected.h2, 'saved h2');
+    compare(doc.querySelector('#preview h3'), expected.h3, 'saved h3');
+    compare(doc.querySelector('#preview strong'), expected.bold, 'saved bold');
+    compare(caption, expected.caption, 'saved caption');
+    assert(win.getComputedStyle(body).fontFamily === family, 'Saved Chinese font stack changed');
+    const exported = ui.exportJson(false);
+    ui.remove(definition.id);
+    ui.importJson(exported);
+    assert(win.CustomTemplateManager.loadDefinitions().find(def=>def.id===definition.id).styles.caption.fontSize==='12px', 'Caption style lost during import');
+
+    ui.open(); paste.textContent = html; await ui.analyze();
+    const changes = {fontSize:'16',lineHeight:'32',letterSpacing:'0.5',wordSpacing:'2',marginTop:'10',marginBottom:'20',textIndent:'32',fontFamily:'"Songti SC", serif'};
+    for (const [property, value] of Object.entries(changes)) {
+      const field = input('paragraph', property);
+      field.value = value;
+      field.dispatchEvent(new win.Event('input', {bubbles:true}));
+    }
+    const changed = Object.fromEntries(Object.entries(changes).map(([property,value])=>[property, property==='fontFamily'?value:value+'px']));
+    compare(doc.querySelector('#customTemplatePreview [data-preview-role="paragraph"]'), changed, 'edited preview');
+    assert(doc.querySelector('[data-custom-template-role="paragraph"]').parentElement.querySelector('.custom-template-style-summary').textContent.includes('16px'), 'Summary did not follow edited values');
+    doc.getElementById('customTemplateName').value = '已调整中文样式';
+    ui.save(); await win.UIController.updateOutput();
+    const editedBody = [...doc.querySelectorAll('#preview p')].find(el=>el.textContent.startsWith('正文'));
+    compare(editedBody, changed, 'edited saved body');
+    assert(win.getComputedStyle(doc.querySelector('#preview strong')).fontSize==='16px', 'Emphasis must inherit edited body size');
+
+    const source = doc.createElement('div');
+    const longFamily = '"PingFang SC", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif';
+    source.innerHTML = '<p style="margin:8px 0 18px"><span style="font-size:14px;line-height:2;letter-spacing:0.544px;word-spacing:2px;text-indent:0">中文嵌套字体</span></p><hr style="border:0;border-top:1px solid rgb(233,221,251);margin:28px 0;opacity:.85">';
+    source.querySelector('span').style.fontFamily = longFamily;
+    const extracted = ui.extractCandidates(source);
+    const nested = extracted.find(c=>c.role==='paragraph');
+    assert(nested.style.fontFamily.includes('Noto Sans CJK SC'), 'Long Chinese font list was rejected');
+    assert(nested.style.fontSize==='14px' && nested.style.lineHeight==='28px' && nested.style.letterSpacing==='0.544px' && nested.style.marginBottom==='18px', 'Nested font and paragraph spacing were not combined');
+    assert(extracted.find(c=>c.role==='hr')?.style.opacity==='0.85', 'Divider style was lost');
+    result.textContent = 'PASS: automatic semantic mapping without AI, Chinese fonts, exact sizes/line/letter/word spacing/margins, purple emphasis, captions, preview/save/import parity, editable typography, inherited inline size, nested fonts, and dividers';
+  } catch(error) {result.textContent = 'FAIL: '+(error.stack||error);}
+});
+</script>

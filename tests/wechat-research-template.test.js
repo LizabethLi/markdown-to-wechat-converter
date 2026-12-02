@@ -84,6 +84,10 @@ test('sample conversion retains explicit captions once and ships readable local 
     const visibleText = html.replace(/<[^>]+>/g, '');
     assert.doesNotMatch(visibleText, /01_self_evolving_fig1\.png|03_harness_fig1\.png/);
     assert.match(html, /alt="01_self_evolving_fig1.png"/);
+    for (const image of html.matchAll(/<img\b[^>]*>/g)) {
+        assert.doesNotMatch(image[0], /(?:[;"\s])width:\s*100%/);
+        assert.match(image[0], /max-width:100%;height:auto/);
+    }
     for (const match of sample.matchAll(/!\[[^\]]*\]\((assets\/examples\/[^)]+)\)/g)) {
         assert.ok(fs.statSync(path.join(root, match[1])).size > 1000);
     }

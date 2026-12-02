@@ -1,0 +1,74 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Custom template paste regression</title>
+<pre id="result">RUNNING</pre>
+<iframe id="app" src="../index.html" style="width:1200px;height:800px"></iframe>
+<script>
+const result = document.getElementById('result');
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+const waitFor = async check => {
+  const start = Date.now();
+  while (!check()) {
+    if (Date.now() - start > 10000) throw new Error('Timed out');
+    await new Promise(resolve => setTimeout(resolve, 40));
+  }
+};
+document.getElementById('app').addEventListener('load', async event => {
+  const win = event.currentTarget.contentWindow;
+  const doc = event.currentTarget.contentDocument;
+  try {
+    await waitFor(() => win.App?.isInitialized);
+    const html = await (await fetch('fixtures/custom-template-wechat-excerpt.html')).text();
+    const paste = doc.getElementById('customTemplatePaste');
+    const status = doc.getElementById('customTemplateStatus');
+    const ui = win.CustomTemplateUI;
+    const sendPaste = (rich, plain) => {
+      const data = new win.DataTransfer();
+      if (rich) data.setData('text/html', rich);
+      if (plain) data.setData('text/plain', plain);
+      paste.dispatchEvent(new win.ClipboardEvent('paste', {clipboardData:data, bubbles:true, cancelable:true}));
+    };
+    for (const mode of ['source', 'rich', 'escaped-rich', 'typed-source']) {
+      ui.open();
+      if (mode === 'source') sendPaste('', html);
+      if (mode === 'rich') sendPaste(html, '之前聊Agent Web的时候有提到过一个观点');
+      if (mode === 'escaped-rich') sendPaste('<pre>' + html.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</pre>', html);
+      if (mode === 'typed-source') paste.textContent = html;
+      await ui.analyze();
+      assert(!doc.getElementById('customTemplateResult').hidden, mode + ': analysis failed: ' + status.textContent);
+      assert(paste.querySelector('h2'), mode + ': source remained literal text');
+      const body = ui.candidates.find(c => c.sample.startsWith('之前聊Agent Web'));
+      const heading = ui.candidates.find(c => c.sample.startsWith('01｜'));
+      const subheading = ui.candidates.find(c => c.sample.startsWith('1. 独立并行'));
+      const caption = ui.candidates.find(c => c.sample.startsWith('图 1'));
+      assert(body?.style.fontSize === '15px' && body.style.lineHeight === '29.25px', mode + ': body typography lost');
+      assert(heading?.style.fontSize === '20px' && heading.style.borderLeft === '4px solid rgb(126, 58, 242)', mode + ': heading side border lost');
+      assert(subheading?.style.fontSize === '17px', mode + ': subheading typography lost');
+      assert(caption?.style.fontStyle === 'italic', mode + ': nested inline typography lost');
+      ui.mapping = {h1:'', h2:heading.id, h3:subheading.id, paragraph:body.id, blockquote:''};
+      const definition = ui.save();
+      assert(definition, mode + ': save failed');
+      doc.getElementById('markdownInput').value = '## 章节标题\n\n### 小标题\n\n使用提取的正文样式。';
+      await win.UIController.updateOutput();
+      await waitFor(() => doc.querySelector('#preview h2'));
+      assert(win.getComputedStyle(doc.querySelector('#preview h2')).borderLeftWidth === '4px', mode + ': saved border not rendered');
+      assert(win.getComputedStyle(doc.querySelector('#preview p')).fontSize === '15px', mode + ': saved body not rendered');
+      ui.remove(definition.id);
+    }
+    for (const html of ['<span style="font-size:22px">独立行内文字</span>', '<strong style="font-size:21px">独立加粗文字</strong>', '<p><span style="font-size:23px">嵌套的字号</span></p>', '<h1 style="font-size:24px">序</h1>']) {
+      ui.open(); sendPaste(html, ''); await ui.analyze();
+      assert(ui.candidates.some(c => parseFloat(c.style.fontSize) >= 21), 'Inline or one-character style missing');
+    }
+    ui.open(); sendPaste('', '没有排版的纯文本\n第二行内容'); await ui.analyze();
+    assert(!doc.getElementById('customTemplateResult').hidden && status.textContent.includes('纯文本'), 'Plain text needs a useful fallback explanation');
+    ui.open();
+    sendPaste('', '<p style="font-size:18px;background-image:url(https://tracker.invalid/pixel)">安全源码</p><img src="https://tracker.invalid/image"><script>window.__pasteUnsafe = true<\/script>');
+    await ui.analyze();
+    assert(!win.__pasteUnsafe && !paste.querySelector('script,img'), 'HTML source sanitization failed');
+    assert(!paste.querySelector('p').style.backgroundImage, 'HTML source kept a resource-loading style');
+    ui.open(); sendPaste('<div style="display:none"><p>隐藏内容</p></div>', ''); await ui.analyze();
+    assert(ui.candidates.length === 0, 'Hidden content became a visible style');
+    result.textContent = 'PASS: HTML source, rich text, escaped source, typed source, WeChat borders and typography, saved rendering, inline text, plain-text guidance, and sanitization';
+  } catch(error) { result.textContent = 'FAIL: ' + (error.stack || error); }
+});
+</script>

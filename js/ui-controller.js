@@ -2,11 +2,13 @@
 const UIController = {
     currentTheme: null,
     customColor: null, // 新增：自定义颜色
+    favoriteColors: [],
     currentChannel: 'wechat',
     outputLanguage: 'zh',
     renderTaskToken: 0,
     currentRenderedResult: null,
     inputRenderTimer: null,
+    colorRenderTimer: null,
     previewImagePreparation: null,
     xArticlePackage: null,
     xArticlePackagePromise: null,
@@ -52,8 +54,10 @@ const UIController = {
     // 初始化应用
     init: function() {
         this.bindEvents();
-        this.initializeElements();
         this.loadThemeFromStorage();
+        this.loadFavoriteColors();
+        this.initializeElements();
+        if (typeof WorkbenchLayout !== 'undefined') WorkbenchLayout.init();
         this.initSyntaxHighlighting();
     },
 
@@ -152,6 +156,16 @@ const UIController = {
             });
         }
 
+        const favoriteButton = document.getElementById('favoriteColorButton');
+        if (favoriteButton) favoriteButton.addEventListener('click', () => this.toggleFavoriteColor());
+        const favorites = document.getElementById('favoriteColorsList');
+        if (favorites) favorites.addEventListener('click', event => {
+            const choice = event.target.closest('[data-favorite-color]');
+            if (!choice || !this.favoriteColors.includes(choice.dataset.favoriteColor)) return;
+            this.applyCustomColor(choice.dataset.favoriteColor);
+            this.setThemePanelOpen(false, true);
+        });
+
         // 移除模式选择事件（已删除）
 
         // 点击外部关闭主题面板
@@ -163,7 +177,7 @@ const UIController = {
                 && !themePanel.contains(e.target)
                 && !(themeButton && themeButton.contains(e.target))
             ) {
-                themePanel.style.display = 'none';
+                this.setThemePanelOpen(false);
             }
             const translatorPanel = document.getElementById('translatorPanel');
             const translatorButton = document.getElementById('translatorButton');
@@ -179,6 +193,15 @@ const UIController = {
                 translatorPanel.style.display = 'none';
             }
         });
+
+        document.addEventListener('keydown', (event) => {
+            const panel = document.getElementById('themePanel');
+            if (event.key === 'Escape' && panel && panel.style.display !== 'none') {
+                this.setThemePanelOpen(false, true);
+            }
+        });
+        window.addEventListener('resize', () => this.positionThemePanel());
+        window.addEventListener('scroll', () => this.positionThemePanel(), true);
 
         // 绑定全局函数到window对象，以便HTML中的onclick可以调用
         window.copyPreview = this.copyPreview.bind(this);
@@ -261,17 +284,8 @@ const UIController = {
     handleTemplateChange: function(templateId) {
         if (typeof TemplateManager !== 'undefined') {
             TemplateManager.setActive(templateId);
-            const selectedTemplate = typeof TemplateManager.get === 'function'
-                ? TemplateManager.get(templateId)
-                : null;
-            if (selectedTemplate
-                && selectedTemplate.defaultTheme
-                && AppConfig.themes[selectedTemplate.defaultTheme]) {
-                this.currentTheme = selectedTemplate.defaultTheme;
-                this.saveThemeToStorage();
-                this.updateThemeUI();
-            }
         }
+        // Template and color are independent choices.
         this.updateStyleSummary();
         return this.updateOutput();
     },
@@ -579,23 +593,18 @@ const UIController = {
         if (styleControls) {
             styleControls.hidden = this.currentChannel !== 'wechat';
         }
+        if (this.currentChannel !== 'wechat') this.setThemePanelOpen(false);
     },
 
     updateStyleSummary: function() {
         const summary = document.getElementById('styleSummary');
         if (!summary) return;
 
-        const templateSelect = document.getElementById('templateSelect');
-        const selectedTemplate = templateSelect
-            && templateSelect.options
-            && templateSelect.selectedIndex >= 0
-            ? templateSelect.options[templateSelect.selectedIndex].textContent
-            : '默认模板';
         const configuredTheme = AppConfig.themes && AppConfig.themes[this.currentTheme];
         const themeName = this.currentTheme === 'custom'
-            ? `自定义 ${this.customColor || ''}`.trim()
+            ? '色盘选色'
             : (configuredTheme && configuredTheme.name) || '经典紫色';
-        summary.textContent = `${selectedTemplate} · ${themeName}`;
+        summary.textContent = themeName;
     },
 
     ensureLocalImageReferencesResolved: function(markdown) {
@@ -1058,10 +1067,34 @@ const UIController = {
     // 切换主题面板显示/隐藏
     toggleThemePanel: function() {
         const themePanel = document.getElementById('themePanel');
-        if (themePanel) {
-            const isVisible = themePanel.style.display !== 'none';
-            themePanel.style.display = isVisible ? 'none' : 'block';
+        if (themePanel) this.setThemePanelOpen(themePanel.style.display === 'none');
+    },
+
+    setThemePanelOpen: function(open, restoreFocus = false) {
+        const panel = document.getElementById('themePanel');
+        const button = document.getElementById('themeButton');
+        if (panel) panel.style.display = open ? 'block' : 'none';
+        if (button) {
+            button.setAttribute('aria-expanded', String(open));
+            if (restoreFocus) button.focus();
         }
+        if (open) this.positionThemePanel();
+    },
+
+    positionThemePanel: function() {
+        const panel = document.getElementById('themePanel');
+        if (!panel || panel.style.display === 'none') return;
+        const anchor = panel.parentElement.getBoundingClientRect();
+        const width = panel.getBoundingClientRect().width;
+        const left = Math.max(12, Math.min(anchor.left, document.documentElement.clientWidth - width - 12));
+        const desiredHeight = Math.min(panel.scrollHeight + 2, 620);
+        const below = window.innerHeight - anchor.bottom - 18;
+        const above = anchor.top - 18;
+        const opensAbove = below < desiredHeight && above > below;
+        const height = Math.max(0, Math.min(desiredHeight, opensAbove ? above : below));
+        panel.style.left = `${left}px`;
+        panel.style.top = `${opensAbove ? anchor.top - height - 6 : anchor.bottom + 6}px`;
+        panel.style.maxHeight = `${height}px`;
     },
 
     // 选择主题
@@ -1077,16 +1110,13 @@ const UIController = {
         this.updateOutput();
         
         // 关闭主题面板
-        const themePanel = document.getElementById('themePanel');
-        if (themePanel) {
-            themePanel.style.display = 'none';
-        }
+        this.setThemePanelOpen(false, true);
     },
 
     // 更新主题UI显示
     updateThemeUI: function() {
         // 更新所有主题选项的激活状态
-        const themeOptions = document.querySelectorAll('.theme-option');
+        const themeOptions = document.querySelectorAll('#themePanel [data-theme]');
         themeOptions.forEach(option => {
             const themeKey = option.getAttribute('data-theme');
             if (themeKey === this.currentTheme) {
@@ -1094,6 +1124,7 @@ const UIController = {
             } else {
                 option.classList.remove('active');
             }
+            option.setAttribute('aria-pressed', String(themeKey === this.currentTheme));
         });
 
         // 更新主题按钮的颜色提示
@@ -1102,21 +1133,17 @@ const UIController = {
             themeButton.style.borderColor = this.getCurrentThemeColor();
         }
 
-        // 高亮自定义颜色
-        var input = document.getElementById('customColorInput');
-        var preview = document.getElementById('customColorPreview');
-        if (input && preview) {
-            if (this.currentTheme === 'custom' && this.customColor) {
-                input.value = this.customColor;
-                preview.style.background = this.customColor;
-                preview.style.borderColor = this.customColor;
-            } else {
-                input.value = '';
-                preview.style.background = '#fff';
-                preview.style.borderColor = '#ddd';
-            }
-        }
+        const color = this.getCurrentThemeColor();
+        const swatch = document.getElementById('themeColorIndicator');
+        if (swatch) swatch.style.backgroundColor = color;
+        const input = document.getElementById('customColorInput');
+        // Native color inputs use six-digit RGB. Keep stored shorthand/alpha
+        // colors intact until the user actually makes a new selection.
+        if (input) input.value = color.length === 4
+            ? '#' + [...color.slice(1)].map(character => character.repeat(2)).join('')
+            : color.slice(0, 7);
         this.updateStyleSummary();
+        this.updateFavoriteColorsUI();
     },
 
     // 获取当前主题色，支持自定义
@@ -2893,38 +2920,80 @@ console.log('Hello, WeChat!');
         }
     },
 
-    // 新增：自定义颜色预览
-    previewCustomColor: function() {
+    // Apply directly from the native color spectrum; no color code entry needed.
+    applyCustomColor: function(selectedColor) {
         var input = document.getElementById('customColorInput');
-        var preview = document.getElementById('customColorPreview');
-        if (!input || !preview) return;
-        var color = input.value.trim();
-        if (UIController.isValidColor(color)) {
-            preview.style.background = color;
-            preview.style.borderColor = color;
-        } else {
-            preview.style.background = '#fff';
-            preview.style.borderColor = '#ddd';
-        }
-    },
-
-    // 新增：应用自定义颜色
-    applyCustomColor: function() {
-        var input = document.getElementById('customColorInput');
-        var color = input ? input.value.trim() : '';
-        if (!UIController.isValidColor(color)) {
-            alert('请输入有效的十六进制色号，如 #FF5733');
-            return;
-        }
+        var color = typeof selectedColor === 'string' ? selectedColor : (input ? input.value.trim() : '');
+        if (!UIController.isValidColor(color)) return;
         // 标记为自定义主题
         this.currentTheme = 'custom';
         this.customColor = color;
         this.saveThemeToStorage();
         this.updateThemeUI();
-        this.updateOutput();
-        // 关闭主题面板
-        var themePanel = document.getElementById('themePanel');
-        if (themePanel) themePanel.style.display = 'none';
+        // Keep the picker open while dragging and coalesce expensive renders.
+        clearTimeout(this.colorRenderTimer);
+        this.colorRenderTimer = setTimeout(() => {
+            this.colorRenderTimer = null;
+            this.updateOutput();
+        }, 160);
+    },
+
+    normalizeFavoriteColor: function(color) {
+        if (typeof color !== 'string' || !this.isValidColor(color)) return null;
+        let normalized = color.toLowerCase();
+        if (normalized.length === 4) normalized = '#' + [...normalized.slice(1)].map(c => c.repeat(2)).join('');
+        if (normalized.length === 9 && normalized.endsWith('ff')) normalized = normalized.slice(0, 7);
+        return normalized;
+    },
+
+    loadFavoriteColors: function() {
+        this.favoriteColors = [];
+        try {
+            const saved = JSON.parse(localStorage.getItem('wechat-converter-favorite-colors') || '[]');
+            if (Array.isArray(saved)) this.favoriteColors = [...new Set(saved.map(color => this.normalizeFavoriteColor(color)).filter(Boolean))];
+        } catch (_) { /* Ignore malformed or unavailable saved preferences. */ }
+    },
+
+    toggleFavoriteColor: function() {
+        const color = this.normalizeFavoriteColor(this.getCurrentThemeColor());
+        if (!color) return;
+        const removing = this.favoriteColors.includes(color);
+        this.favoriteColors = removing ? this.favoriteColors.filter(saved => saved !== color) : [...this.favoriteColors, color];
+        let persisted = true;
+        try { localStorage.setItem('wechat-converter-favorite-colors', JSON.stringify(this.favoriteColors)); }
+        catch (_) { persisted = false; }
+        this.updateFavoriteColorsUI();
+        const status = document.getElementById('favoriteColorStatus');
+        if (status) status.textContent = persisted
+            ? (removing ? '已取消常用色' : '已保存到常用色')
+            : '已更新，但当前浏览器无法保存，刷新后会丢失。';
+        this.positionThemePanel();
+    },
+
+    updateFavoriteColorsUI: function() {
+        const list = document.getElementById('favoriteColorsList');
+        const button = document.getElementById('favoriteColorButton');
+        if (!list || !button) return;
+        const selected = this.normalizeFavoriteColor(this.getCurrentThemeColor());
+        const saved = this.favoriteColors.includes(selected);
+        button.textContent = saved ? '★ 取消常用色' : '☆ 标为常用色';
+        button.setAttribute('aria-pressed', String(saved));
+        list.replaceChildren();
+        this.favoriteColors.forEach((color, index) => {
+            const choice = document.createElement('button');
+            choice.type = 'button';
+            choice.className = 'favorite-color-swatch';
+            choice.dataset.favoriteColor = color;
+            choice.style.setProperty('--swatch-color', color);
+            choice.title = `常用色 ${index + 1}`;
+            choice.setAttribute('aria-label', `使用常用色 ${index + 1}，${color}`);
+            choice.setAttribute('aria-pressed', String(color === selected));
+            list.appendChild(choice);
+        });
+        const empty = document.getElementById('favoriteColorsEmpty');
+        if (empty) empty.hidden = this.favoriteColors.length > 0;
+        const status = document.getElementById('favoriteColorStatus');
+        if (status) status.textContent = '';
     },
 
     // 新增：颜色格式校验

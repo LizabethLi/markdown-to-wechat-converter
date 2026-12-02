@@ -62,3 +62,39 @@ test('once and throttled events suppress noisy repeats', () => {
 
     assert.equal(calls.length, 3);
 });
+
+test('AI referrals expose only known source and landing-page labels', () => {
+    assert.deepEqual(SiteAnalytics.getAiReferral('https://chatgpt.com/c/private-conversation?secret=yes', 'https://lizabethli.github.io/markdown-to-wechat-converter/about/?draft=private'), {
+        ai_source:'chatgpt', entry_signal:'referrer', landing_page:'about'
+    });
+    assert.deepEqual(SiteAnalytics.getAiReferral('', 'https://lizabethli.github.io/markdown-to-wechat-converter/wechat/?utm_source=perplexity.ai&prompt=private'), {
+        ai_source:'perplexity', entry_signal:'utm', landing_page:'wechat'
+    });
+    for (const [host, source] of Object.entries(SiteAnalytics.aiSources)) {
+        assert.equal(SiteAnalytics.getAiReferral('https://'+host+'/private', 'http://127.0.0.1:8022/index.html').ai_source, source);
+    }
+});
+
+test('ordinary search, lookalike hosts, unknown tags and internal navigation are not AI referrals', () => {
+    const url = 'https://lizabethli.github.io/markdown-to-wechat-converter/';
+    for (const ref of ['https://google.com/search?q=private','https://bing.com/search?q=private','https://chatgpt.com.evil.example/','https://notperplexity.ai/','invalid']) {
+        assert.equal(SiteAnalytics.getAiReferral(ref, url), null);
+    }
+    assert.equal(SiteAnalytics.getAiReferral('', url+'?utm_source=private-user-content'), null);
+    assert.equal(SiteAnalytics.getAiReferral(url+'about/', url+'?utm_source=chatgpt'), null);
+    assert.equal(SiteAnalytics.getAiReferral('https://chatgpt.com/', url+'private-draft'), null);
+    assert.equal(SiteAnalytics.getAiReferral('https://chatgpt.com/', 'not-a-url'), null);
+});
+
+test('AI entry event is sent once without the referrer, URL or query payload', () => {
+    const previousDocument = global.document;
+    const calls=[];
+    global.window = {gtag:(...args)=>calls.push(args),location:{href:'http://127.0.0.1:8022/?utm_source=chatgpt.com&api_key=private'}};
+    global.document = {referrer:''};
+    try {
+        assert.equal(SiteAnalytics.trackAiReferral(), true);
+        assert.equal(SiteAnalytics.trackAiReferral(), false);
+        assert.deepEqual(calls,[['event','ai_referral',{ai_source:'chatgpt',entry_signal:'utm',landing_page:'converter'}]]);
+        assert.doesNotMatch(JSON.stringify(calls), /private|api_key|127\.0\.0\.1/);
+    } finally { global.document = previousDocument; }
+});

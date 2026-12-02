@@ -1,3 +1,9 @@
+# Crawlers use /robots.txt at the host root. On GitHub project Pages this file
+# lives under /markdown-to-wechat-converter/ and is only a deployment template.
+# Merge the sitemap below into https://lizabethli.github.io/robots.txt when
+# managing that host. Do not replace rules for other projects on the host.
+# The existing allow-all policy includes search crawlers such as Googlebot,
+# Bingbot, OAI-SearchBot and PerplexityBot; no separate training policy is added.
 User-agent: *
 Allow: /
 

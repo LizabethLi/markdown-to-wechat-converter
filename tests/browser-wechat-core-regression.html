@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>微信核心功能回归检查</title></head>
+<body>
+    <h1>微信核心功能回归检查</h1>
+    <p>在独立测试页面检查拖图、同名图片补位、粘贴、公式、代码与富文本复制数据。不会写入系统剪贴板。</p>
+    <pre id="result" data-status="running">RUNNING</pre>
+    <script src="wechat-core-regression.js"></script>
+    <iframe id="app" src="../index.html" style="width:100%;height:700px;border:1px solid #ddd;"></iframe>
+    <script>
+        document.getElementById('app').addEventListener('load', async (event) => {
+            const result = document.getElementById('result');
+            try {
+                const app = event.target.contentWindow;
+                if (!app.App || !app.App.isInitialized) throw new Error('Application startup failed');
+                const report = await runWechatCoreRegression(app);
+                result.dataset.status = 'passed';
+                result.textContent = JSON.stringify(report, null, 2);
+            } catch (error) {
+                result.dataset.status = 'failed';
+                result.textContent = JSON.stringify({ status: 'FAIL', message: error.message }, null, 2);
+            }
+        });
+    </script>
+</body>
+</html>
