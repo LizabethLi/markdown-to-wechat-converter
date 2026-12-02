@@ -209,6 +209,7 @@
                                     <option value="wechat-default">默认模板</option>
                                 </select>
                             </label>
+                            <button type="button" id="customTemplateButton" class="custom-template-create-button" title="从喜欢的排版创建模板">创建模板</button>
                         </div>
                         <div class="theme-selector color-selector">
                             <button type="button" id="themeButton" class="style-summary-button" onclick="toggleThemePanel()" title="选择主题颜色" aria-controls="themePanel" aria-expanded="false">
@@ -320,6 +321,67 @@
             <textarea id="htmlOutput" hidden readonly aria-hidden="true"></textarea>
         </div>
     </main>
+
+    <div id="customTemplateModal" class="custom-template-modal" hidden aria-hidden="true">
+        <section class="custom-template-dialog" role="dialog" aria-modal="true" aria-labelledby="customTemplateTitle">
+            <header class="custom-template-dialog-header">
+                <div>
+                    <h2 id="customTemplateTitle">创建我的模板</h2>
+                    <p>粘贴带格式的公众号内容或 HTML 源码。支持时会优先使用 Chrome 本地 AI。</p>
+                </div>
+                <button type="button" id="customTemplateClose" class="custom-template-close" aria-label="关闭">×</button>
+            </header>
+            <div class="custom-template-dialog-body">
+                <details class="custom-template-library-panel">
+                    <summary>管理已保存的个人模板</summary>
+                    <div id="customTemplateLibrary" class="custom-template-library"></div>
+                    <div class="custom-template-library-actions">
+                        <button type="button" id="customTemplateExport" class="btn">导出 JSON</button>
+                        <label class="btn custom-template-import-label">导入 JSON<input id="customTemplateImport" type="file" accept="application/json,.json" hidden></label>
+                    </div>
+                </details>
+                <div id="customTemplatePaste" class="custom-template-paste" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="在这里粘贴带格式的公众号内容或 HTML 源码…"></div>
+                <div class="custom-template-actions">
+                    <button type="button" id="customTemplateAnalyze" class="btn custom-template-primary">分析排版</button>
+                    <button type="button" id="customTemplateSkipAI" class="btn" hidden>跳过 AI，手动调整</button>
+                    <span id="customTemplateStatus" class="custom-template-status" role="status" aria-live="polite"></span>
+                </div>
+                <div id="customTemplateResult" class="custom-template-result" hidden>
+                    <div id="customTemplateColors" class="custom-template-colors" hidden></div>
+                    <div class="custom-template-mapping">
+                        <div class="custom-template-style-card"><span>文章标题</span><select aria-label="文章标题样式" data-custom-template-role="h1"></select></div>
+                        <div class="custom-template-style-card"><span>章节标题</span><select aria-label="章节标题样式" data-custom-template-role="h2"></select></div>
+                        <div class="custom-template-style-card"><span>小标题</span><select aria-label="小标题样式" data-custom-template-role="h3"></select></div>
+                        <div class="custom-template-style-card"><span>正文</span><select aria-label="正文样式" data-custom-template-role="paragraph"></select></div>
+                        <div class="custom-template-style-card"><span>引用</span><select aria-label="引用样式" data-custom-template-role="blockquote"></select></div>
+                        <div class="custom-template-style-card"><span>加粗强调</span><select aria-label="加粗强调样式" data-custom-template-role="bold"></select></div>
+                        <div class="custom-template-style-card"><span>斜体</span><select aria-label="斜体样式" data-custom-template-role="italic"></select></div>
+                        <div class="custom-template-style-card"><span>链接</span><select aria-label="链接样式" data-custom-template-role="link"></select></div>
+                        <div class="custom-template-style-card"><span>图注</span><select aria-label="图注样式" data-custom-template-role="caption"></select></div>
+                        <div class="custom-template-style-card"><span>分隔线</span><select aria-label="分隔线样式" data-custom-template-role="hr"></select></div>
+                    </div>
+                    <div id="customTemplatePreview" class="custom-template-preview">
+                        <h1 data-preview-role="h1">这是文章标题</h1>
+                        <h2 data-preview-role="h2">这是章节标题</h2>
+                        <h3 data-preview-role="h3">这是小标题</h3>
+                        <p data-preview-role="paragraph">这是一段中文正文，包含 <strong data-preview-role="bold">加粗强调</strong>、<em data-preview-role="italic">斜体文字</em>和<a data-preview-role="link">链接文字</a>。中英文 Agent 混排，用于确认字体、字号、行距、字距和段落间距。</p>
+                        <p data-preview-role="paragraph">这是紧接着的第二段正文，可以对照上一段观察段前与段后的距离。</p>
+                        <p data-preview-role="caption">图 1｜这是小字号图注，可以单独调整大小和间距。</p>
+                        <blockquote data-preview-role="blockquote">这是一段引用预览。</blockquote>
+                        <hr data-preview-role="hr">
+                    </div>
+                    <label class="custom-template-name-field">
+                        <span>模板名称</span>
+                        <input id="customTemplateName" type="text" maxlength="40" value="我的模板" autocomplete="off">
+                    </label>
+                    <div class="custom-template-footer">
+                        <button type="button" id="customTemplateCancel" class="btn">取消</button>
+                        <button type="button" id="customTemplateSave" class="btn custom-template-primary">保存到当前浏览器</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
     
     <!-- 外部JavaScript模块 -->
     <script defer src="js/config.js?v=20260915-editorial-template"></script>
@@ -332,6 +394,8 @@
     <script defer src="js/templates/wechat-magazine.js"></script>
     <script defer src="js/templates/wechat-editorial.js?v=20260915-editorial-template"></script>
     <script defer src="js/templates/wechat-research.js?v=20261116-research-template"></script>
+    <script defer src="js/custom-template-manager.js?v=20261125-typography"></script>
+    <script defer src="js/custom-template-ui.js?v=20261127-text-colors"></script>
     <script defer src="js/translator.js?v=20260912-translation-feedback"></script>
     <script defer src="js/dependency-loader.js?v=20260824-lazy-renderers"></script>
     <script defer src="js/channel-converter.js?v=20260824-seo-foundation"></script>

@@ -1,0 +1,89 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Custom template AI wait regression</title>
+<pre id="result">RUNNING</pre>
+<iframe id="app" src="../index.html" style="width:1200px;height:800px"></iframe>
+<script>
+const result = document.getElementById('result');
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+const waitFor = async check => {
+  const start = Date.now();
+  while (!check()) {
+    if (Date.now() - start > 10000) throw new Error('Timed out waiting for test setup');
+    await new Promise(resolve => setTimeout(resolve, 30));
+  }
+};
+document.getElementById('app').addEventListener('load', async event => {
+ const win = event.currentTarget.contentWindow;
+ const doc = event.currentTarget.contentDocument;
+ try {
+  await waitFor(() => win.App?.isInitialized);
+  const ui = win.CustomTemplateUI;
+  const paste = doc.getElementById('customTemplatePaste');
+  const status = doc.getElementById('customTemplateStatus');
+  const panel = doc.getElementById('customTemplateResult');
+  const sample = '<div style="font-size:25px">标题</div><div style="font-size:19px">章节标题</div><div style="font-size:15px">这是一段足够长的正文，用于识别不同的排版样式。</div>';
+  const start = model => { ui.open(); paste.innerHTML = sample; win.LanguageModel = model; return ui.analyze(); };
+  const stalled = {availability: () => new Promise(() => {}), create() { throw new Error('unexpected session'); }};
+  let pending = start(stalled);
+  assert(!panel.hidden && !doc.getElementById('customTemplateSave').disabled, 'Manual results must appear before AI responds');
+  assert(status.textContent.includes('检查'), 'Availability stage is not explained');
+  doc.getElementById('customTemplateSkipAI').click();
+  await pending;
+  assert(status.textContent.includes('已跳过'), 'Skip action did not stop waiting');
+  assert(!doc.getElementById('customTemplateAnalyze').disabled, 'Skip did not re-enable analysis');
+
+  pending = start(stalled);
+  doc.getElementById('customTemplateName').value = '等待时保存';
+  doc.getElementById('customTemplateSave').click();
+  await pending;
+  assert(doc.getElementById('customTemplateModal').hidden, 'Could not save while AI was waiting');
+  assert(win.CustomTemplateManager.loadDefinitions().some(def => def.name === '等待时保存'), 'Manual template was not saved');
+
+  let resolvePrompt;
+  pending = start({
+   async availability() {return 'available';},
+   async create() {return {prompt: () => new Promise(resolve => {resolvePrompt=resolve;}),destroy(){}};}
+  });
+  await waitFor(() => resolvePrompt);
+  assert(status.textContent.includes('识别样式'), 'Inference stage is not explained');
+  const select = doc.querySelector('[data-custom-template-role="h1"]');
+  select.value = '';
+  select.dispatchEvent(new win.Event('change', {bubbles:true}));
+  await pending;
+  resolvePrompt(JSON.stringify({h1:'style-1',h2:'style-2',h3:'',paragraph:'style-3',blockquote:''}));
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert(ui.mapping.h1 === '' && select.value === '', 'Late AI response overwrote a manual choice');
+
+  let finishCreate;
+  let progress;
+  let destroyed = false;
+  pending = start({
+   async availability() {return 'downloadable';},
+   create(options) {
+    options.monitor({addEventListener(_name,callback){progress=callback;}});
+    return new Promise(resolve=>{finishCreate=resolve;});
+   }
+  });
+  await waitFor(()=>finishCreate);
+  progress({loaded:0.42});
+  assert(status.textContent.includes('42%'), 'Download progress is not shown');
+  ui.close(); ui.open();
+  const reopenedStatus = status.textContent;
+  progress({loaded:0.9});
+  finishCreate({destroy(){destroyed=true;},prompt(){throw new Error('late session must not run');}});
+  await pending;
+  await new Promise(resolve=>setTimeout(resolve,0));
+  assert(destroyed && status.textContent === reopenedStatus && panel.hidden, 'Old run changed a reopened dialog');
+
+  // Exercise the real production 30-second bound, not a mocked browser timer.
+  const startedAt = Date.now();
+  pending = start(stalled);
+  await pending;
+  assert(Date.now() - startedAt >= 29000, 'Timeout fired before the configured deadline');
+  assert(status.textContent.includes('超过 30 秒') && !panel.hidden, 'Stalled AI did not fall back to manual');
+  assert(!doc.getElementById('customTemplateAnalyze').disabled && doc.getElementById('customTemplateSkipAI').hidden, 'Timeout left busy controls active');
+  result.textContent = 'PASS: immediate manual results, skip, save while waiting, manual choice preservation, close/reopen cancellation, download progress, and real 30-second timeout';
+ } catch(error) {result.textContent='FAIL: '+(error.stack||error);}
+});
+</script>

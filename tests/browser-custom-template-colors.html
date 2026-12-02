@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Custom template text colors regression</title>
+<pre id="result">RUNNING</pre>
+<iframe id="app" src="../index.html" style="width:1200px;height:900px"></iframe>
+<script>
+const result = document.getElementById('result');
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+const waitFor = async check => {
+  const start = Date.now();
+  while (!check()) {
+    if (Date.now() - start > 10000) throw new Error('Timed out');
+    await new Promise(resolve => setTimeout(resolve, 30));
+  }
+};
+document.getElementById('app').addEventListener('load', async event => {
+  const win = event.currentTarget.contentWindow;
+  const doc = event.currentTarget.contentDocument;
+  try {
+    await waitFor(() => win.App?.isInitialized);
+    const ui = win.CustomTemplateUI;
+    const paste = doc.getElementById('customTemplatePaste');
+    const sample = `<h2><span style="color:#234567">蓝色章节</span><span style="color:#234567">标题</span></h2>
+      <p style="color:#333;font-size:15px;line-height:1.9">正文颜色仍然是深灰，这段正文足够长，不应被局部的强调颜色替换。
+      <span style="color:#e53935">红色短语</span><font color="#00897b">青色文字</font>
+      <strong><span style="color:#6230b2">嵌套紫色强调</span></strong>
+      <em><span style="color:#a56600">嵌套棕色斜体</span></em>
+      <a href="https://example.com"><span style="color:#1565c0">蓝色链接</span></a></p>
+      <p style="color:#333"><span style="color:#607d8b">全部正文都写在分散的灰蓝色文字节点中，</span><span style="color:#607d8b">整段都应提取灰蓝色。</span></p>
+      <p style="color:#333"><span style="color:#7b1fa2"><strong>继承外层紫色</strong></span>其他正文仍然深灰。</p>
+      <p style="display:none;color:#00ff00">隐藏颜色不应出现</p>`;
+    ui.open(); paste.innerHTML = sample;
+    await ui.analyze();
+    assert(ui.selectedStyle('bold').color === 'rgb(98, 48, 178)', 'Nested strong span color was lost');
+    assert(ui.selectedStyle('italic').color === 'rgb(165, 102, 0)', 'Nested italic span color was lost');
+    assert(ui.selectedStyle('link').color === 'rgb(21, 101, 192)', 'Nested link span color was lost');
+    assert(ui.selectedStyle('h2').color === 'rgb(35, 69, 103)', 'Sibling heading spans lost their shared color');
+    assert(ui.selectedStyle('paragraph').color === 'rgb(51, 51, 51)', 'Local colored words recolored all body text');
+    assert(ui.candidates.some(c=>c.role==='paragraph' && c.style.color==='rgb(96, 125, 139)'), 'Sibling body spans lost their shared color');
+    assert(ui.candidates.some(c=>c.role==='bold' && c.style.color==='rgb(123, 31, 162)'), 'Emphasis inherited from an outer span was lost');
+    const colors = ui.textColors.map(item=>item.color);
+    for (const color of ['rgb(229, 57, 53)','rgb(0, 137, 123)','rgb(98, 48, 178)','rgb(165, 102, 0)','rgb(21, 101, 192)','rgb(96, 125, 139)']) assert(colors.includes(color), 'Missing visible text color '+color);
+    assert(!colors.includes('rgb(0, 255, 0)'), 'Hidden text polluted the palette');
+    assert(doc.querySelectorAll('#customTemplateColors [data-text-color]').length===new Set(colors).size, 'Detected colors are not visible in the palette');
+    assert(win.getComputedStyle(doc.querySelector('#customTemplatePreview strong')).color==='rgb(98, 48, 178)', 'Nested color missing from preview');
+    const picker = doc.querySelector('[data-custom-template-role="bold"]').parentElement.querySelector('[data-source-color]');
+    picker.value = 'rgb(229, 57, 53)';
+    picker.dispatchEvent(new win.Event('change',{bubbles:true}));
+    assert(win.getComputedStyle(doc.querySelector('#customTemplatePreview strong')).color==='rgb(229, 57, 53)', 'Choosing a detected text color did not update preview');
+    doc.getElementById('markdownInput').value = '## 颜色标题\n\n正文 **彩色强调** 和 *彩色斜体*，以及[彩色链接](https://example.com)。';
+    const saved = ui.save();
+    await win.UIController.updateOutput();
+    await waitFor(()=>doc.querySelector('#preview strong'));
+    for (const [selector,color] of [['h2','rgb(35, 69, 103)'],['p','rgb(51, 51, 51)'],['strong','rgb(229, 57, 53)'],['em','rgb(165, 102, 0)'],['a','rgb(21, 101, 192)']]) {
+      assert(win.getComputedStyle(doc.querySelector('#preview '+selector)).color===color, 'Saved color changed for '+selector);
+    }
+    const exported=ui.exportJson(false);ui.remove(saved.id);ui.importJson(exported);
+    assert(win.CustomTemplateManager.loadDefinitions().find(item=>item.id===saved.id).styles.bold.color==='rgb(229, 57, 53)', 'Selected color lost on export/import');
+    ui.open();
+    paste.innerHTML='<p style="color:#333">普通深灰正文仍然占文章的大部分文字，不应随着独立的彩色强调段落一起变色。</p><p style="color:#333"><strong><span style="color:#6230b2">整段彩色强调</span></strong></p>';
+    await ui.analyze();
+    assert(ui.selectedStyle('paragraph').color==='rgb(51, 51, 51)' && ui.selectedStyle('bold').color==='rgb(98, 48, 178)', 'Entirely emphasized paragraph lost its independent color');
+    result.textContent='PASS: nested emphasis/link colors, sibling span colors, local and inherited colors, visible palette, hidden text exclusion, choosing colors, preview/save/export/import';
+  } catch(error) {result.textContent='FAIL: '+(error.stack||error);}
+});
+</script>
