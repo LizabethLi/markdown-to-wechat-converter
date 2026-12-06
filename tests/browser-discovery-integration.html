@@ -8,7 +8,7 @@
     const result = document.getElementById('result');
     const assert = (condition, message) => { if (!condition) throw new Error(message); };
     const normalize = text => text.replace(/\s+/g, ' ').trim();
-    const pages = ['', 'about/', 'wechat/', 'substack/', 'linkedin/', 'x-article-thread/'];
+    const pages = ['', 'about/', 'wechat/', 'wechat/obsidian/', 'substack/', 'linkedin/', 'x-article-thread/'];
     try {
         let questions = 0;
         for (const path of pages) {

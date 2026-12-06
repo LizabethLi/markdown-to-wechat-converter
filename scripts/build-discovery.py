@@ -14,9 +14,10 @@ from urllib.parse import urljoin
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://lizabethli.github.io/markdown-to-wechat-converter/'
-PAGES = ['', 'about/', 'wechat/', 'substack/', 'linkedin/', 'x-article-thread/']
+PAGES = ['', 'about/', 'wechat/', 'wechat/obsidian/', 'substack/', 'linkedin/', 'x-article-thread/']
 # Change only when the corresponding public content changes, not on every build.
 LASTMOD = {page: '2026-12-01' for page in PAGES}
+LASTMOD.update({'wechat/': '2026-12-06', 'wechat/obsidian/': '2026-12-06'})
 JSON_LD = re.compile(r'<script\b[^>]*type=["\']application/ld\+json["\'][^>]*>.*?</script>', re.S)
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'}
 
