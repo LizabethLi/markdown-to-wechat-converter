@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Obsidian Markdown 转微信公众号｜图片、公式与 Mermaid</title>
+    <meta name="description" content="把 Obsidian Markdown 转成可复制到微信公众号的富文本。处理本地附件、Pasted image、LaTeX 公式、Mermaid 流程图和代码高亮，全程在浏览器中完成。">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://lizabethli.github.io/markdown-to-wechat-converter/wechat/obsidian/">
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="stylesheet" href="../../styles/landing.css?v=20261201-discovery">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:title" content="Obsidian Markdown 转微信公众号">
+    <meta property="og:description" content="从 Obsidian 粘贴 Markdown，补齐本地附件，渲染公式与 Mermaid，再复制到公众号编辑器。">
+    <meta property="og:url" content="https://lizabethli.github.io/markdown-to-wechat-converter/wechat/obsidian/">
+    <meta property="og:image" content="https://lizabethli.github.io/markdown-to-wechat-converter/assets/og-image.png">
+    <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Obsidian Markdown 转微信公众号"><meta name="twitter:description" content="处理 Obsidian 本地图片、公式、Mermaid 和代码，复制为微信公众号富文本。"><meta name="twitter:image" content="https://lizabethli.github.io/markdown-to-wechat-converter/assets/og-image.png">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-353YL13KCR"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-353YL13KCR');</script>
+    <script defer src="../../js/site-analytics.js?v=20261201-ai-referrals"></script>
+    <script type="application/ld+json" id="site-structured-data">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://lizabethli.github.io/markdown-to-wechat-converter/wechat/obsidian/#webpage",
+      "url": "https://lizabethli.github.io/markdown-to-wechat-converter/wechat/obsidian/",
+      "name": "把 Obsidian Markdown 完整转成公众号排版",
+      "description": "把 Obsidian Markdown 转成可复制到微信公众号的富文本。处理本地附件、Pasted image、LaTeX 公式、Mermaid 流程图和代码高亮，全程在浏览器中完成。",
+      "inLanguage": "zh-CN",
+      "dateModified": "2026-12-06",
+      "isPartOf": {
+        "@id": "https://lizabethli.github.io/markdown-to-wechat-converter/#website"
+      },
+      "about": {
+        "@id": "https://lizabethli.github.io/markdown-to-wechat-converter/#software"
+      },
+      "breadcrumb": {
+        "@id": "https://lizabethli.github.io/markdown-to-wechat-converter/wechat/obsidian/#breadcrumb"
+      },
+      "hasPart": {
+        "@id": "https://lizabethli.github.io/markdown-to-wechat-converter/wechat/obsidian/#faq"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://lizabethli.github.io/markdown-to-wechat-converter/wechat/obsidian/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Markdown Publishing Toolkit",
+          "item": "https://lizabethli.github.io/markdown-to-wechat-converter/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "把 Obsidian Markdown 完整转成公众号排版",
+          "item": "https://lizabethli.github.io/markdown-to-wechat-converter/wechat/obsidian/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://lizabethli.github.io/markdown-to-wechat-converter/wechat/obsidian/#faq",
+      "url": "https://lizabethli.github.io/markdown-to-wechat-converter/wechat/obsidian/#faq",
+      "inLanguage": "zh-CN",
+      "isPartOf": {
+        "@id": "https://lizabethli.github.io/markdown-to-wechat-converter/wechat/obsidian/#webpage"
+      },
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "可以直接读取整个 Obsidian Vault 吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不可以。工具只处理你粘贴的 Markdown 和主动选择的图片文件，不会扫描或上传整个 Vault。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么 Pasted image 只显示文件名？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Markdown 里保存的是附件引用，不包含图片本体。选择或拖入同名图片后，转换器会在对应位置恢复预览。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Obsidian 的 LaTeX 公式能复制到公众号吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "常见行内和块级 LaTeX 会先通过 MathJax 渲染，再作为视觉内容进入微信复制结果；发布前应检查复杂公式。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Mermaid 流程图会保留源码吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Mermaid 代码块会先渲染成图表，复制结果使用渲染后的视觉内容，而不是把 Mermaid 源码直接粘贴到公众号。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "需要配置 OpenRouter API Key 吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不需要。中文 Markdown 的本地排版、图片处理和复制无需 API Key；只有可选的翻译或 AI 生成功能需要用户自己的配置。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "文章和图片会上传到服务器吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "普通排版在当前浏览器页面中完成。工具不会自动上传正文或本地图片，也不会代替用户发布文章。"
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
+    <link rel="alternate" type="text/markdown" href="https://lizabethli.github.io/markdown-to-wechat-converter/wechat/obsidian/index.md" data-discovery-link>
+    <link rel="describedby" href="https://lizabethli.github.io/markdown-to-wechat-converter/llms.txt" data-discovery-link>
+</head>
+<body>
+    <header class="landing-shell landing-header">
+        <a class="landing-brand" href="../../">Markdown Publishing Toolkit</a>
+        <nav class="landing-nav" aria-label="渠道指南"><a href="../" aria-current="page">微信</a><a href="../../substack/">Substack</a><a href="../../linkedin/">LinkedIn</a><a href="../../x-article-thread/">X</a><a href="../../about/">工具说明</a></nav>
+    </header>
+    <main>
+        <section class="landing-shell landing-hero">
+            <div><span class="landing-eyebrow">Obsidian → 微信公众号</span><h1>把 Obsidian Markdown 完整转成公众号排版</h1><p class="landing-lead">粘贴笔记正文，按文件名补齐本地附件，在预览中检查公式、Mermaid、代码和图片，再一次复制到微信公众号编辑器。</p><div class="landing-actions"><a class="landing-button" href="../../?channel=wechat">打开微信转换器</a><a class="landing-button secondary" href="#workflow">查看操作步骤</a></div></div>
+            <div class="format-card" aria-label="Obsidian Markdown 示例"><div class="format-card-header"><i class="format-dot"></i><i class="format-dot"></i><i class="format-dot"></i><span>Obsidian note.md</span></div><pre># 技术笔记
+
+![[Pasted image 20261206.png]]
+
+公式：$E=mc^2$
+
+```mermaid
+graph LR
+  A --> B
+```</pre></div>
+        </section>
+        <section class="landing-shell landing-section"><h2>为什么直接复制 Obsidian 笔记容易丢格式</h2><p class="section-intro">Obsidian 笔记里的本地附件通常只是文件引用，公式、Mermaid 和代码也需要先渲染。直接复制源码到公众号编辑器，附件和复杂内容不会自动变成可发布的富文本。</p><div class="feature-grid"><article class="feature-card"><h3>识别本地附件引用</h3><p>支持识别 <code>![[Pasted image.png]]</code> 和标准 Markdown 图片引用，再由你选择同名文件补齐图片本体。</p></article><article class="feature-card"><h3>渲染公式与图表</h3><p>LaTeX 公式和 Mermaid 图表先在浏览器中渲染，再进入适合微信公众号的复制结果。</p></article><article class="feature-card"><h3>保留文章结构</h3><p>标题、列表、引用、表格和代码高亮会按微信渠道的排版方式生成，发布前仍可在预览中检查。</p></article></div></section>
+        <section id="workflow" class="landing-shell landing-section"><h2>从 Obsidian 到微信公众号的四步流程</h2><div class="step-grid"><article class="step-card"><span class="step-number">1</span><h3>复制 Markdown 源文</h3><p>在 Obsidian 中切换到源码或复制 Markdown 内容，保留附件引用、公式和 Mermaid 代码块。</p></article><article class="step-card"><span class="step-number">2</span><h3>选择缺失图片</h3><p>转换器发现本地附件引用后，选择或拖入对应图片；文件名匹配后会在原位置恢复预览。</p></article><article class="step-card"><span class="step-number">3</span><h3>检查微信预览</h3><p>确认标题层级、图片、公式、流程图、代码和主题色均符合预期。</p></article></div><div class="step-grid" style="margin-top:18px"><article class="step-card"><span class="step-number">4</span><h3>复制并最终校对</h3><p>点击“复制样式”，粘贴到微信公众号编辑器，再检查图片加载、段落间距和平台最终效果。</p></article></div></section>
+        <section class="landing-shell landing-section"><h2>哪些 Obsidian 内容可以处理</h2><p class="section-intro">工具面向常见 Markdown 发布场景，不会读取整个 Vault，也不会自动上传笔记。</p><div class="feature-grid"><article class="feature-card"><h3>附件与 Pasted image</h3><p>可处理 Obsidian wiki 图片引用、相对路径图片和粘贴产生的 Pasted image 文件名。</p></article><article class="feature-card"><h3>数学与技术内容</h3><p>支持行内及块级 LaTeX、Mermaid 图表、围栏代码块、表格和任务列表等常见内容。</p></article><article class="feature-card"><h3>本地优先</h3><p>中文原稿排版不需要账号或 API Key；正文和本地图片在当前浏览器页面中处理。</p></article></div></section>
+        <section class="landing-shell landing-section"><div class="limit-box"><h2>使用前需要知道</h2><ul><li>复制 Markdown 不会同时复制 Obsidian Vault 中的图片文件，需要手动选择同名附件。</li><li>Obsidian 插件产生的专有语法不一定能转换，应在预览中逐项检查。</li><li>微信公众号编辑器可能再次调整部分样式，正式发布前必须在平台内校对。</li><li>转换器不会替你登录或发布到微信公众号。</li></ul></div></section>
+        <section class="landing-shell landing-section"><h2>常见问题</h2><div class="faq-list" id="faq"><details><summary>可以直接读取整个 Obsidian Vault 吗？</summary><p>不可以。工具只处理你粘贴的 Markdown 和主动选择的图片文件，不会扫描或上传整个 Vault。</p></details><details><summary>为什么 Pasted image 只显示文件名？</summary><p>Markdown 里保存的是附件引用，不包含图片本体。选择或拖入同名图片后，转换器会在对应位置恢复预览。</p></details><details><summary>Obsidian 的 LaTeX 公式能复制到公众号吗？</summary><p>常见行内和块级 LaTeX 会先通过 MathJax 渲染，再作为视觉内容进入微信复制结果；发布前应检查复杂公式。</p></details><details><summary>Mermaid 流程图会保留源码吗？</summary><p>Mermaid 代码块会先渲染成图表，复制结果使用渲染后的视觉内容，而不是把 Mermaid 源码直接粘贴到公众号。</p></details><details><summary>需要配置 OpenRouter API Key 吗？</summary><p>不需要。中文 Markdown 的本地排版、图片处理和复制无需 API Key；只有可选的翻译或 AI 生成功能需要用户自己的配置。</p></details><details><summary>文章和图片会上传到服务器吗？</summary><p>普通排版在当前浏览器页面中完成。工具不会自动上传正文或本地图片，也不会代替用户发布文章。</p></details></div></section>
+        <section class="landing-shell landing-cta"><h2>整理下一篇 Obsidian 笔记</h2><p>无需导出 HTML，也无需登录微信公众号。</p><a class="landing-button" href="../../?channel=wechat">打开微信转换器</a></section>
+    </main>
+    <footer class="landing-shell landing-footer"><span>Markdown Publishing Toolkit</span><span><a href="../">微信排版指南</a> · <a href="../../">返回转换器</a> · <a href="https://github.com/LizabethLi/markdown-to-wechat-converter">GitHub</a> · <a href="../../about/">工具说明</a></span></footer>
+</body>
+</html>

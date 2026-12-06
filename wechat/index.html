@@ -29,7 +29,7 @@
       "name": "把 Markdown 完整复制到微信公众号",
       "description": "把 Markdown 转成可复制到微信公众号的富文本排版。支持本地图片、LaTeX 公式、Mermaid 流程图、代码高亮、模板和主题色。",
       "inLanguage": "zh-CN",
-      "dateModified": "2026-12-01",
+      "dateModified": "2026-12-06",
       "isPartOf": {
         "@id": "https://lizabethli.github.io/markdown-to-wechat-converter/#website"
       },
@@ -137,6 +137,7 @@ Mermaid：A --&gt; B
         </section>
         <section class="landing-shell landing-section"><h2>为技术内容保留真正重要的格式</h2><p class="section-intro">普通粘贴经常丢掉公式、流程图和代码样式。转换器会先渲染，再生成适合公众号编辑器的富文本。</p><div class="feature-grid"><article class="feature-card"><h3>图片一起复制</h3><p>支持粘贴、拖入或选择本地图片，编辑区保持短引用，复制时再写入图片本体。</p></article><article class="feature-card"><h3>公式与 Mermaid</h3><p>MathJax 公式和 Mermaid 图表会渲染为可复制的视觉内容，而不是源码字符。</p></article><article class="feature-card"><h3>模板与代码高亮</h3><p>选择排版模板和主题色，代码块使用适合公众号的内联高亮样式。</p></article></div></section>
         <section id="how-it-works" class="landing-shell landing-section"><h2>三步完成发布排版</h2><div class="step-grid"><article class="step-card"><span class="step-number">1</span><h3>粘贴 Markdown</h3><p>从 Obsidian 或编辑器粘贴正文；缺失的本地图片按提示选择同名文件。</p></article><article class="step-card"><span class="step-number">2</span><h3>检查微信预览</h3><p>调整模板和主题色，确认图片、公式、图表和代码块均正常显示。</p></article><article class="step-card"><span class="step-number">3</span><h3>复制样式</h3><p>点击“复制样式”，再粘贴到微信公众号编辑器并做最后校对。</p></article></div></section>
+        <section class="landing-shell landing-section"><h2>从 Obsidian 发布到微信公众号</h2><p class="section-intro">如果原稿来自 Obsidian，可以按附件文件名补齐 Pasted image、本地图片、公式和 Mermaid，再复制为公众号富文本。</p><p><a href="obsidian/">查看 Obsidian Markdown 转微信公众号完整指南</a></p></section>
         <section class="landing-shell landing-section"><div class="limit-box"><h2>使用前需要知道</h2><ul><li>Obsidian 的本地附件引用不会携带图片文件，需要选择或拖入同名文件。</li><li>部分远程图片禁止跨域读取时，工具会保留地址并提示。</li><li>发布前仍应在公众号编辑器中检查最终样式和图片加载状态。</li></ul></div></section>
         <section class="landing-shell landing-section"><h2>常见问题</h2><div class="faq-list" id="faq"><details><summary>可以复制本地图片吗？</summary><p>可以。直接粘贴、拖入或添加图片。图片只保存在当前浏览器页面，不会上传到服务器。</p></details><details><summary>为什么 Obsidian 的 Pasted image 没显示？</summary><p>复制 Markdown 时只带来了附件名。选择对应本地图片后，预览和复制会使用图片本体。</p></details><details><summary>公式和 Mermaid 会变成源码吗？</summary><p>在微信渠道中它们会先渲染，再作为可复制视觉内容写入富文本。</p></details><details><summary>如何把 Markdown 转成微信公众号排版？</summary><p>在 Markdown Publishing Toolkit 中选择 WeChat，粘贴 Markdown 并补齐本地图片，检查模板预览后点击“复制样式”，再粘贴到公众号编辑器。</p></details><details><summary>不配置 API Key 可以使用微信排版吗？</summary><p>可以。中文原稿的微信排版、图片处理和复制在浏览器中完成，不需要 AI API Key；英文翻译等可选功能需要自己的 OpenRouter 配置。</p></details></div></section>
         <section class="landing-shell landing-cta"><h2>开始整理下一篇公众号文章</h2><p>无需上传正文，也无需登录微信公众号。</p><a class="landing-button" href="../?channel=wechat">打开微信转换器</a></section>

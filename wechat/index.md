@@ -56,6 +56,12 @@ MathJax 公式和 Mermaid 图表会渲染为可复制的视觉内容，而不是
 
 点击“复制样式”，再粘贴到微信公众号编辑器并做最后校对。
 
+## 从 Obsidian 发布到微信公众号
+
+如果原稿来自 Obsidian，可以按附件文件名补齐 Pasted image、本地图片、公式和 Mermaid，再复制为公众号富文本。
+
+[查看 Obsidian Markdown 转微信公众号完整指南](https://lizabethli.github.io/markdown-to-wechat-converter/wechat/obsidian/)
+
 ## 使用前需要知道
 
 - Obsidian 的本地附件引用不会携带图片文件，需要选择或拖入同名文件。

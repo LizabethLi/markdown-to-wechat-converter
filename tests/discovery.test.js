@@ -5,7 +5,7 @@ const path = require('node:path');
 const {execFileSync} = require('node:child_process');
 const root = path.join(__dirname, '..');
 const base = 'https://lizabethli.github.io/markdown-to-wechat-converter/';
-const pages = ['', 'about/', 'wechat/', 'substack/', 'linkedin/', 'x-article-thread/'];
+const pages = ['', 'about/', 'wechat/', 'wechat/obsidian/', 'substack/', 'linkedin/', 'x-article-thread/'];
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('discovery outputs are reproducible from the visible public HTML', () => {
