@@ -221,6 +221,9 @@ const MarkdownConverter = {
                     startOnLoad: false,
                     securityLevel: 'strict',
                     theme: 'neutral',
+                    // Mermaid 12 gives this global setting precedence over flowchart.htmlLabels.
+                    // SVG text keeps labels portable and allows safe PNG clipboard export.
+                    htmlLabels: false,
                     flowchart: {
                         htmlLabels: false
                     },
