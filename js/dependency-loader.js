@@ -2,7 +2,7 @@
 const DependencyLoader = {
     urls: {
         mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js',
-        mermaid: 'https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js',
+        mermaid: 'https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js',
         highlight: 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'
     },
 

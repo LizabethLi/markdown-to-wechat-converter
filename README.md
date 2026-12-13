@@ -6,11 +6,14 @@
 
 中文名称：**Markdown 发布工具箱**；原项目名称为 `markdown-to-wechat-converter`，现有仓库地址和 GitHub Pages URL 暂时保持不变。
 
-当前定位不是 schedule / auto-post，而是 **format-first**：
-- 你输入一份 Markdown 原稿
-- 选择目标平台
-- 工具输出适合该平台的格式
-- 你自己复制粘贴去发布
+提供网页版和本地 Agent Skills 两种使用方式，共用微信模板与渲染代码：
+
+| 使用方式 | 适合的任务 | 入口 |
+| --- | --- | --- |
+| 网页版 | 微信、Substack、LinkedIn、X 多渠道预览和复制 | [在线体验](https://lizabethli.github.io/markdown-to-wechat-converter/) · [网页使用说明](#网页版) |
+| Skill 版 | 让 agent 处理本地文章，生成微信排版预览，按需创建公众号草稿 | [安装与使用](#skill-版) |
+
+网页版由你检查、复制并粘贴到目标平台。Skill 版目前聚焦微信，提供独立的排版与草稿上传能力；最终发表或群发由用户在微信后台完成。
 
 ---
 
@@ -99,21 +102,54 @@ WebMCP 目前仍是实验性浏览器能力，需要安全上下文和支持 `do
 
 ## 使用方式
 
-### 本地打开
-无需安装依赖，直接打开：
+### 网页版
+
+直接打开[在线工具](https://lizabethli.github.io/markdown-to-wechat-converter/)，无需安装本地 Skill、Node.js 或 Python。也可下载项目后在浏览器中打开 `index.html`，macOS 命令为：
 
 ```bash
 open index.html
 ```
 
-或者在浏览器中手动打开 `index.html`。
-
-### 基本流程
 1. 在左侧输入 Markdown
 2. 选择输出渠道
 3. 选择 `中文` 或 `English` 输出语言
 4. 如需英文或 AI 生成，配置 OpenRouter
 5. 查看右侧预览并直接复制到目标平台
+
+### Skill 版
+
+**最省事的方式：把下面这段话复制给你的 agent。**
+
+> 帮我安装这个项目的 wechat-render 和 wechat-draft：https://github.com/LizabethLi/markdown-to-wechat-converter 。使用仓库的 `skills/install.sh` 自动准备环境，并注册到你使用的技能目录；保留已有账号配置。安装后跑一遍自带示例，把预览和下一步使用方法给我。
+
+**也可以在终端只粘贴这一条命令**（默认注册到 Codex）：
+
+```bash
+bash -c 'set -o pipefail; curl -fsSL https://raw.githubusercontent.com/LizabethLi/markdown-to-wechat-converter/main/skills/install.sh | bash'
+```
+
+它会下载完整项目，自动准备所需的 Python、Node、渲染依赖和 Chromium，注册两个 Skill，并生成示例预览；在交互终端中会尝试打开预览。默认安装到 `~/.local/share/markdown-to-wechat-converter`（可用 `--dir` 改位置）。运行环境放在项目的 `.wechat-tools/`，不会修改系统默认 Node 或 shell 启动配置。首次安装需要联网，macOS / Linux 可用，Windows 请在 WSL 中执行。
+
+**已经下载了项目？** 在项目目录执行同一个入口即可：
+
+```bash
+bash skills/install.sh
+```
+
+以后直接对 agent 说：
+
+> 用 wechat-render 帮我把这篇 Markdown 排成公众号文章，先给我预览。
+
+> 用 wechat-draft，把我选定的文章和封面放进公众号草稿箱。
+
+| Skill | 作用 |
+| --- | --- |
+| [wechat-render](skills/wechat-render/SKILL.md) | 选模板和颜色，生成包含图片、公式、图表的本地预览，无需公众号账号 |
+| [wechat-draft](skills/wechat-draft/SKILL.md) | 上传图片和封面、创建公众号草稿并回读检查，最终发表仍在微信后台完成 |
+
+首次上传时，让 agent 引导账号所有人在本机输入 AppID 和 AppSecret。密钥隐藏输入并保存在仓库外的 `~/.config/wechat-draft/account.json`，已有配置不会被覆盖。不要把密钥发进聊天。
+
+安装器会复用已准备好的环境，保留其他来源的同名 Skill；如果客户端未自动发现新 Skill，重新加载技能或新开会话即可。自定义 agent 目录、命令行操作、更新与故障排查见 [Skill 使用说明](skills/USAGE.md)。
 
 ### 科研精选模板
 
@@ -156,33 +192,30 @@ open index.html
 
 ---
 
-## 当前前端结构
+## 代码结构
 
 ```text
 markdown-to-wechat-converter/
-├── index.html
-├── README.md
-├── assets/
-│   └── examples.js
-├── js/
-│   ├── app.js
-│   ├── channel-converter.js     # 平台输出 adapter / formatter registry
-│   ├── config.js
-│   ├── markdown-converter.js    # WeChat HTML 渲染
-│   ├── math-renderer.js
-│   ├── template-manager.js
-│   ├── translator.js
-│   ├── ui-controller.js
-│   ├── wechat-styles.js
+├── index.html                  # 网页入口
+├── js/                         # 网页逻辑、模板和共享 Markdown 渲染
 │   └── templates/
-│       ├── wechat-default.js
-│       ├── wechat-minimal.js
-│       ├── wechat-magazine.js
-│       ├── wechat-editorial.js
-│       └── wechat-research.js
-└── styles/
-    └── main.css
+├── styles/                     # 网页样式
+├── assets/                     # 网页与示例素材
+├── skills/                     # 所有 Skill、安装和启动代码
+│   ├── install.sh              # 复制粘贴安装入口，也支持本地安装
+│   ├── setup.py                # 自动准备运行环境、依赖与示例预览
+│   ├── install.py              # 注册技能与迁移旧目录链接
+│   ├── run.sh / run.py         # 使用项目运行环境启动功能
+│   ├── wechat-render/          # 排版 Skill、渲染脚本与测试
+│   ├── wechat-draft/           # 草稿 Skill、上传脚本与测试
+│   ├── tests/                  # 安装与启动流程测试
+│   └── USAGE.md                # 进阶使用说明
+├── tests/                      # 网页回归测试
+├── scripts/                    # 站点维护脚本
+└── .wechat-tools/              # 自动生成的本地运行环境与预览，不进 Git
 ```
+
+网页版与 Skill 共用 `js/` 里的微信模板和转换器。Skill 的运行环境与私密产物集中在忽略目录中；安装器会下载完整项目，用户不需要自行拼装这些目录。
 
 ---
 
@@ -213,6 +246,16 @@ markdown-to-wechat-converter/
 3. 对照新旧版本实际预览，检查小图不被放大、宽图适配、长公式和长代码的显示，再分别复制同一份图文到微信草稿中核对。
 
 自动检查通过不能代替真实浏览器拖拽与微信粘贴验收。核心功能出现异常或真实粘贴尚未验证时，暂停部署。
+
+Skill 的安装保护、草稿流程和渲染测试：
+
+```bash
+python3 -m unittest discover -s skills/tests -p 'test_*.py'
+python3 -m unittest discover -s skills/wechat-draft/scripts -p 'test_*.py'
+.wechat-tools/bin/node --test skills/wechat-render/tests/*.test.mjs
+```
+
+Python 测试使用临时配置和模拟微信接口；渲染测试使用隔离 Chromium。它们不会向真实公众号上传文章。
 
 ---
 

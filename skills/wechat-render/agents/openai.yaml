@@ -1,0 +1,4 @@
+interface:
+  display_name: "本地微信排版"
+  short_description: "把本地 Markdown、图片、公式与图表排版成微信预览，并衔接草稿箱"
+  default_prompt: "使用 $wechat-render 把指定 Markdown 文章渲染成公众号预览，保留原文和图片。"

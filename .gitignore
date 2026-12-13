@@ -3,3 +3,21 @@
 .gstack/
 management/
 video/
+node_modules/
+.wechat-render/
+.wechat-tools/
+
+# Local credentials and draft job artifacts must stay out of source control.
+.env
+.env.*
+!.env.example
+account.json
+account.*.json
+*.account.json
+.config/wechat-draft/
+.wechat-draft/
+wechat-jobs/
+receipt.json
+pipeline.json
+__pycache__/
+*.pyc
