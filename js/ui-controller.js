@@ -2346,16 +2346,17 @@ const UIController = {
         };
     },
 
-    preparePortableRichClipboard: async function(sourceElement) {
+    preparePortableRichClipboard: async function(sourceElement, { mermaidOnly = false } = {}) {
         if (!sourceElement) {
             throw new Error('Missing rich clipboard source');
         }
 
         const clone = sourceElement.cloneNode(true);
-        const collectPortableVisuals = (root) => Array.from(root.querySelectorAll('svg, table'))
+        const collectPortableVisuals = (root) => Array.from(root.querySelectorAll(mermaidOnly ? 'svg' : 'svg, table'))
             .filter((element) => {
                 const tagName = element.tagName.toLowerCase();
-                if (tagName !== 'table' && element.closest('table')) return false;
+                if (mermaidOnly && element.querySelector('[data-mml-node="math"]')) return false;
+                if (!mermaidOnly && tagName !== 'table' && element.closest('table')) return false;
                 return tagName !== 'svg'
                     || !element.parentElement
                     || !element.parentElement.closest('svg');
@@ -2725,19 +2726,23 @@ const UIController = {
             imageReport = await this.ensurePreviewImagesReady(preview);
             let previewHtml = preview ? preview.innerHTML : '';
             const previewText = preview ? preview.innerText : '';
-            const needsPortableImages = !!(activeChannel && activeChannel.portableRichCopy)
-                && preview
-                && preview.querySelector('svg, table');
+            // WeChat needs diagrams as images, while its formulas and tables keep
+            // their existing format. Other rich channels also rasterize those.
+            const needsPortableImages = preview && (
+                channel === 'wechat'
+                    ? preview.querySelector('svg')
+                    : activeChannel && activeChannel.portableRichCopy && preview.querySelector('svg, table')
+            );
             if (needsPortableImages) {
                 button.textContent = '正在转换图表...';
                 try {
-                    const portable = await this.preparePortableRichClipboard(preview);
+                    const portable = await this.preparePortableRichClipboard(preview, { mermaidOnly: channel === 'wechat' });
                     previewHtml = portable.html;
                     imageReport = this.addRasterizedImagesToReport(imageReport, portable.converted);
                 } catch (error) {
                     console.error(`Failed to prepare portable ${channel} clipboard content:`, error);
                     button.textContent = originalLabel;
-                    this.showCopyNotice('表格、Mermaid 或公式转图片失败，请重试。', true);
+                    this.showCopyNotice(channel === 'wechat' ? '流程图转图片失败，请重试。' : '表格、Mermaid 或公式转图片失败，请重试。', true);
                     return;
                 }
             }

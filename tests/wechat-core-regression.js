@@ -115,6 +115,76 @@
                 assert(copiedMixed.includes('data-mml-node="math"'), 'Clipboard payload lost formula SVG');
                 assert(copiedMixed.includes('data-wechat-code-block'), 'Clipboard payload lost code');
                 record(id, 'rich clipboard payload retains formula SVG and portable code');
+
+                await reset('正文开头\n\n```mermaid\nflowchart LR\n A[输入文章] --> B{检查内容}\n B -->|通过| C[生成草稿]\n```\n\n```mermaid\nsequenceDiagram\n participant A as 作者\n participant B as 编辑器\n A->>B: 输入文章\n B-->>A: 返回预览\n```\n\n公式 $E=mc^2$。\n\n| 名称 | 数量 |\n| --- | --- |\n| 图表 | 2 |\n\n正文结尾');
+                const diagrams = Array.from(preview.querySelectorAll('svg'))
+                    .filter(svg => !svg.querySelector('[data-mml-node="math"]'));
+                assert(diagrams.length === 2, 'Flowchart or sequence diagram did not render');
+                assert(!preview.querySelector('foreignObject'), 'Mermaid contains HTML labels that cannot be exported safely');
+                record(id, 'Mermaid renders Chinese labels as portable SVG');
+
+                const previewBeforeCopy = preview.innerHTML;
+                const copiedDiagrams = await copyHtml();
+                const fragment = doc.createElement('template');
+                fragment.innerHTML = copiedDiagrams;
+                const diagramImages = Array.from(fragment.content.querySelectorAll('img[data-rasterized-svg="mermaid"]'));
+                assert(diagramImages.length === 2, 'Clipboard must contain one PNG per Mermaid diagram');
+                assert(!fragment.content.querySelector('foreignObject'), 'Editable HTML labels leaked into clipboard');
+                assert(Array.from(fragment.content.querySelectorAll('svg')).every(svg => svg.querySelector('[data-mml-node="math"]')), 'Diagram SVG leaked into clipboard');
+                assert(fragment.content.querySelector('[data-mml-node="math"]'), 'Copy changed the existing formula format');
+                assert(fragment.content.querySelector('table'), 'Copy converted a WeChat table into an image');
+                assert(fragment.content.textContent.includes('正文开头') && fragment.content.textContent.includes('正文结尾'), 'Copy lost article text');
+                for (const image of diagramImages) {
+                    assert(image.src.startsWith('data:image/png;base64,'), 'Diagram image is not an embedded PNG');
+                    const decoded = new w.Image();
+                    decoded.src = image.src;
+                    await decoded.decode();
+                    assert(decoded.naturalWidth > 100 && decoded.naturalHeight > 50, 'Diagram PNG has invalid dimensions');
+                    const canvas = doc.createElement('canvas');
+                    canvas.width = decoded.naturalWidth;
+                    canvas.height = decoded.naturalHeight;
+                    const context = canvas.getContext('2d');
+                    context.drawImage(decoded, 0, 0);
+                    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+                    assert(pixels.some((alpha, offset) => offset % 4 === 3 && alpha > 0 && pixels[offset - 1] < 230), 'Diagram PNG is blank');
+                }
+                assert(preview.innerHTML === previewBeforeCopy, 'Copy mutated the visible preview');
+                record(id, 'WeChat clipboard contains decoded diagram PNGs and preserves text, math and tables');
+
+                const originalWrite = w.navigator.clipboard.write;
+                const originalDomCopy = w.UIController.copyRenderedPreviewToClipboard;
+                let fallbackHtml = '';
+                try {
+                    w.navigator.clipboard.write = async () => { throw new Error('Simulated clipboard permission denial'); };
+                    w.UIController.copyRenderedPreviewToClipboard = (_preview, html) => { fallbackHtml = html; return true; };
+                    await w.UIController.copyPreview();
+                    fragment.innerHTML = fallbackHtml;
+                    assert(fragment.content.querySelectorAll('img[data-rasterized-svg="mermaid"]').length === 2, 'DOM clipboard fallback lost diagram PNGs');
+                    assert(!fragment.content.querySelector('foreignObject'), 'DOM clipboard fallback leaked HTML labels');
+                    record(id, 'DOM clipboard fallback uses the same diagram images');
+                } finally {
+                    w.navigator.clipboard.write = originalWrite;
+                    w.UIController.copyRenderedPreviewToClipboard = originalDomCopy;
+                }
+
+                const originalRasterize = w.UIController.rasterizeSvgToPng;
+                const originalPlainCopy = w.UIController.copyToClipboard;
+                let unsafeCopyAttempted = false;
+                try {
+                    copiedItem = null;
+                    w.UIController.rasterizeSvgToPng = async () => { throw new Error('Simulated diagram conversion failure'); };
+                    w.UIController.copyRenderedPreviewToClipboard = () => { unsafeCopyAttempted = true; return true; };
+                    w.UIController.copyToClipboard = async () => { unsafeCopyAttempted = true; return true; };
+                    await w.UIController.copyPreview();
+                    assert(!copiedItem && !unsafeCopyAttempted, 'Failed conversion copied editable labels or incomplete plain text');
+                    assert(doc.getElementById('copyNotice').textContent.includes('转图片失败'), 'Failed conversion was not reported');
+                    assert(preview.innerHTML === previewBeforeCopy, 'Failed conversion damaged the preview');
+                    record(id, 'Diagram conversion failure stops copying and preserves the preview');
+                } finally {
+                    w.UIController.rasterizeSvgToPng = originalRasterize;
+                    w.UIController.copyToClipboard = originalPlainCopy;
+                    w.UIController.copyRenderedPreviewToClipboard = originalDomCopy;
+                }
             }
             return { status: 'PASS', checks, limitation: 'Synthetic DOM events and clipboard payload checks; native pointer placement and WeChat paste rendering require a browser check.' };
         } finally {
