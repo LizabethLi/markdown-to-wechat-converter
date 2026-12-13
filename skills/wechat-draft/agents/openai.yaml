@@ -1,0 +1,4 @@
+interface:
+  display_name: "微信公众号草稿箱"
+  short_description: "将现成文章、封面和正文图片上传到微信公众号草稿箱，并回读校验"
+  default_prompt: "使用 $wechat-draft 把指定文章和封面放进微信公众号草稿箱。"

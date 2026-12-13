@@ -72,7 +72,7 @@ test('concurrent loads share one script request', async () => {
             DependencyLoader.load('mermaid')
         ]);
         assert.equal(scripts.length, 1);
-        assert.match(scripts[0].src, /mermaid@10\.9\.1/);
+        assert.match(scripts[0].src, /mermaid@12\.4\.1/);
     } finally {
         DependencyLoader.pending = {};
         global.window = previousWindow;
