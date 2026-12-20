@@ -21,7 +21,8 @@ The product interface, formatter behavior, publishing output, and core call func
 
 - **Start date:** 2026-12-20 (Asia/Shanghai)
 - **First evaluation:** 2026-12-27
-- **Status:** preparing deployment
+- **Status:** deployed
+- **Deployment:** PR [#26](https://github.com/LizabethLi/markdown-to-wechat-converter/pull/26), merge commit `5d7973e3b8556780c38ca07142ade51d44ed0abc`; repository README and public links were verified after merge on 2026-12-20.
 - **Hypothesis:** A descriptive GitHub title, bilingual first paragraph, and explicit links for high-intent publishing tasks will improve repository search relevance and qualified referral traffic without changing the product or interfering with the on-site landing-page experiment.
 - **Evidence before change:** The GitHub repository description was empty, its only topic was `research-ai-plus`, and the homepage URL was already correct. Production GA4 recorded one engaged `github.com / referral` session in the 28 days ending 2026-12-19.
 - **Change:** Clarify the README title and opening in Chinese and English, name the four publishing destinations and preserved content types, and add the existing Obsidian-to-WeChat guide to the public guide list. Do not change the product homepage, application JavaScript, styles, formatters, editor behavior, or publishing output.
