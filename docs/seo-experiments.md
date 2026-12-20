@@ -16,3 +16,18 @@ The product interface, formatter behavior, publishing output, and core call func
 - **Success signal:** The new URL is indexed or begins receiving relevant search/AI discovery traffic without reducing `/wechat/` engagement or causing product regressions.
 - **Rollback conditions:** Broken public resources, incorrect or unsupported product claims, duplicate canonical/indexing problems, product regression, or sustained evidence that the page attracts irrelevant traffic.
 - **Excluded from attribution:** Traffic before deployment, localhost traffic, and direct traffic without campaign attribution.
+
+## Experiment 002 — GitHub discovery surface
+
+- **Start date:** 2026-12-20 (Asia/Shanghai)
+- **First evaluation:** 2026-12-27
+- **Status:** preparing deployment
+- **Hypothesis:** A descriptive GitHub title, bilingual first paragraph, and explicit links for high-intent publishing tasks will improve repository search relevance and qualified referral traffic without changing the product or interfering with the on-site landing-page experiment.
+- **Evidence before change:** The GitHub repository description was empty, its only topic was `research-ai-plus`, and the homepage URL was already correct. Production GA4 recorded one engaged `github.com / referral` session in the 28 days ending 2026-12-19.
+- **Change:** Clarify the README title and opening in Chinese and English, name the four publishing destinations and preserved content types, and add the existing Obsidian-to-WeChat guide to the public guide list. Do not change the product homepage, application JavaScript, styles, formatters, editor behavior, or publishing output.
+- **Blocked metadata change:** The authenticated GitHub identity has repository Write access but not repository administration access. Attempts to update the repository description and topics returned HTTP 404, so those settings remain unchanged and are not part of this experiment.
+- **Primary measures:** `github.com / referral` sessions, engaged sessions, and downstream `markdown_entered`, `preview_generated`, and `copy_success` users in the first complete seven days after deployment.
+- **Secondary measures:** GitHub repository views or clones when accessible, plus organic/AI traffic landing on the linked channel guides.
+- **Success signal:** More qualified GitHub referrals or guide discovery without a fall in engagement quality; because the baseline is one session, evaluate absolute counts and extend observation to four weeks before claiming impact.
+- **Rollback conditions:** Misleading capability claims, broken guide links, repository rendering problems, or lower-quality traffic sustained across the four-week window.
+- **Excluded from attribution:** Traffic before deployment, localhost traffic, direct traffic without campaign attribution, and changes caused by unrelated product releases.
