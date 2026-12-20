@@ -1,8 +1,10 @@
-# Markdown Publishing Toolkit
+# Markdown Publishing Toolkit — Markdown to WeChat, Substack, LinkedIn & X
 
-[🌐 在线体验](https://lizabethli.github.io/markdown-to-wechat-converter/)
+[🌐 在线体验 / Live app](https://lizabethli.github.io/markdown-to-wechat-converter/)
 
-一个把单份 Markdown 文稿整理成**不同平台可直接复制粘贴格式**的小工具。
+一个免费的浏览器 Markdown 排版工具，把单份文稿整理成适合**微信公众号、Substack、LinkedIn 和 X** 的可复制发布格式。
+
+Free browser-based Markdown formatter for WeChat Official Accounts, Substack, LinkedIn Articles, and X Articles or threads. Preserve local images, LaTeX math, Mermaid diagrams, tables, code highlighting, and article structure in a copy-and-paste workflow.
 
 中文名称：**Markdown 发布工具箱**；原项目名称为 `markdown-to-wechat-converter`，现有仓库地址和 GitHub Pages URL 暂时保持不变。
 
@@ -21,6 +23,7 @@
 
 - [工具说明：功能、费用与隐私](https://lizabethli.github.io/markdown-to-wechat-converter/about/)
 - [Markdown 转微信公众号排版](https://lizabethli.github.io/markdown-to-wechat-converter/wechat/)
+- [Obsidian Markdown 转微信公众号：本地图片、公式与 Mermaid](https://lizabethli.github.io/markdown-to-wechat-converter/wechat/obsidian/)
 - [Markdown to Substack Converter](https://lizabethli.github.io/markdown-to-wechat-converter/substack/)
 - [Markdown to LinkedIn Article Formatter](https://lizabethli.github.io/markdown-to-wechat-converter/linkedin/)
 - [Markdown to X Article and Thread Generator](https://lizabethli.github.io/markdown-to-wechat-converter/x-article-thread/)
