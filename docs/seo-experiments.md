@@ -37,7 +37,8 @@ The product interface, formatter behavior, publishing output, and core call func
 
 - **Start date:** 2026-12-27 (Asia/Shanghai)
 - **First evaluation:** 2027-01-03
-- **Status:** preparing deployment
+- **Status:** deployed
+- **Deployment:** PR [#28](https://github.com/LizabethLi/markdown-to-wechat-converter/pull/28), merge commit `05cf66feb60d8342d06b3d5d3bee2290be749591`; GitHub Pages reported `built` for that exact commit on 2026-12-27. Public HTML, canonical/FAQ/Breadcrumb structured data, Markdown alternate, sitemap, `llms.txt`, and `llms-full.txt` were verified after deployment.
 - **Hypothesis:** A substantive page for the specific task “Markdown formulas and Mermaid to WeChat” will turn the existing `/wechat/` discovery signal into more qualified organic or AI-assisted landings without changing the converter experience.
 - **Evidence before change:** In the complete production-only seven days ending 2026-12-26, `/wechat` received 3 sessions, 3 active users, 3 new users, and 2 engaged sessions, versus 1 session, 1 active user, 0 new users, and 1 engaged session in the preceding seven days. Organic Search moved from 1 session to 5 sessions, with 4 engaged sessions in the latest window. The new `/wechat/math-mermaid/` URL did not exist, so its absolute baseline is zero. No Search Console data; no claims are made about indexing, queries, rankings, impressions, or clicks.
 - **Change:** Add `/wechat/math-mermaid/` as one standalone, factual guide with canonical and Open Graph metadata, visible instructions, FAQ and Breadcrumb structured data, a generated Markdown alternate, sitemap and `llms.txt` coverage, and one contextual link from `/wechat/`. Do not change `/`, application JavaScript, styles, formatters, editor behavior, publishing output, or core call functions.
