@@ -62,6 +62,12 @@ MathJax 公式和 Mermaid 图表会渲染为可复制的视觉内容，而不是
 
 [查看 Obsidian Markdown 转微信公众号完整指南](https://lizabethli.github.io/markdown-to-wechat-converter/wechat/obsidian/)
 
+## 把 Markdown 公式与 Mermaid 放进公众号
+
+技术文章里的 LaTeX 公式和 Mermaid 源码不能直接粘贴到公众号。先在浏览器中渲染并检查，再复制视觉结果。
+
+[查看 Markdown 公式与 Mermaid 转微信公众号指南](https://lizabethli.github.io/markdown-to-wechat-converter/wechat/math-mermaid/)
+
 ## 使用前需要知道
 
 - Obsidian 的本地附件引用不会携带图片文件，需要选择或拖入同名文件。

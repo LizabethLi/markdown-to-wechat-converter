@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Markdown 公式与 Mermaid 转微信公众号｜LaTeX、流程图与代码</title>
+    <meta name="description" content="把 Markdown 中的 LaTeX 公式和 Mermaid 流程图渲染后复制到微信公众号，保留数学表达、图表、代码高亮和文章结构。">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://lizabethli.github.io/markdown-to-wechat-converter/wechat/math-mermaid/">
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="stylesheet" href="../../styles/landing.css?v=20261201-discovery">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:title" content="Markdown 公式与 Mermaid 转微信公众号">
+    <meta property="og:description" content="先渲染 LaTeX 公式与 Mermaid 图表，再复制适合微信公众号的视觉内容。">
+    <meta property="og:url" content="https://lizabethli.github.io/markdown-to-wechat-converter/wechat/math-mermaid/">
+    <meta property="og:image" content="https://lizabethli.github.io/markdown-to-wechat-converter/assets/og-image.png">
+    <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Markdown 公式与 Mermaid 转微信公众号"><meta name="twitter:description" content="渲染 Markdown 数学公式、Mermaid 流程图和代码，再复制到微信公众号。"><meta name="twitter:image" content="https://lizabethli.github.io/markdown-to-wechat-converter/assets/og-image.png">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-353YL13KCR"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-353YL13KCR');</script>
+    <script defer src="../../js/site-analytics.js?v=20261201-ai-referrals"></script>
+    <script type="application/ld+json" id="site-structured-data">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://lizabethli.github.io/markdown-to-wechat-converter/wechat/math-mermaid/#webpage",
+      "url": "https://lizabethli.github.io/markdown-to-wechat-converter/wechat/math-mermaid/",
+      "name": "把 Markdown 公式与 Mermaid 完整放进公众号",
+      "description": "把 Markdown 中的 LaTeX 公式和 Mermaid 流程图渲染后复制到微信公众号，保留数学表达、图表、代码高亮和文章结构。",
+      "inLanguage": "zh-CN",
+      "dateModified": "2026-12-27",
+      "isPartOf": {
+        "@id": "https://lizabethli.github.io/markdown-to-wechat-converter/#website"
+      },
+      "about": {
+        "@id": "https://lizabethli.github.io/markdown-to-wechat-converter/#software"
+      },
+      "breadcrumb": {
+        "@id": "https://lizabethli.github.io/markdown-to-wechat-converter/wechat/math-mermaid/#breadcrumb"
+      },
+      "hasPart": {
+        "@id": "https://lizabethli.github.io/markdown-to-wechat-converter/wechat/math-mermaid/#faq"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://lizabethli.github.io/markdown-to-wechat-converter/wechat/math-mermaid/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Markdown Publishing Toolkit",
+          "item": "https://lizabethli.github.io/markdown-to-wechat-converter/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "把 Markdown 公式与 Mermaid 完整放进公众号",
+          "item": "https://lizabethli.github.io/markdown-to-wechat-converter/wechat/math-mermaid/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://lizabethli.github.io/markdown-to-wechat-converter/wechat/math-mermaid/#faq",
+      "url": "https://lizabethli.github.io/markdown-to-wechat-converter/wechat/math-mermaid/#faq",
+      "inLanguage": "zh-CN",
+      "isPartOf": {
+        "@id": "https://lizabethli.github.io/markdown-to-wechat-converter/wechat/math-mermaid/#webpage"
+      },
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Markdown 公式会以源码粘贴到公众号吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "在微信渠道预览中，常见 LaTeX 公式会先通过 MathJax 渲染，再作为视觉内容进入复制结果；应在发布前检查复杂公式。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "支持行内公式和块级公式吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "支持常见的行内和块级 LaTeX 写法。语法错误或非常复杂的宏可能无法按预期渲染，需要在预览中逐项确认。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Mermaid 会保留为可编辑源码吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不会。Mermaid 代码块会先渲染为图表，复制结果使用渲染后的视觉内容，而不是把 Mermaid 源码直接粘贴到公众号。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "超宽流程图在手机上怎么办？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "应减少节点文字、拆分图表或调整方向，并在微信公众号移动端预览中确认可读性后再发布。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "使用公式和 Mermaid 需要 API Key 吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不需要。Markdown 排版、公式与 Mermaid 渲染在浏览器页面中完成；只有可选的翻译或 AI 生成功能需要用户自己的 OpenRouter 配置。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "文章内容会自动上传或发布吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不会。工具在当前浏览器页面中处理你粘贴的内容，由你复制、校对并发布到微信公众号。"
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
+    <link rel="alternate" type="text/markdown" href="https://lizabethli.github.io/markdown-to-wechat-converter/wechat/math-mermaid/index.md" data-discovery-link>
+    <link rel="describedby" href="https://lizabethli.github.io/markdown-to-wechat-converter/llms.txt" data-discovery-link>
+</head>
+<body>
+    <header class="landing-shell landing-header">
+        <a class="landing-brand" href="../../">Markdown Publishing Toolkit</a>
+        <nav class="landing-nav" aria-label="渠道指南"><a href="../" aria-current="page">微信</a><a href="../../substack/">Substack</a><a href="../../linkedin/">LinkedIn</a><a href="../../x-article-thread/">X</a><a href="../../about/">工具说明</a></nav>
+    </header>
+    <main>
+        <section class="landing-shell landing-hero">
+            <div><span class="landing-eyebrow">技术 Markdown → 微信公众号</span><h1>把 Markdown 公式与 Mermaid 完整放进公众号</h1><p class="landing-lead">让 LaTeX 公式和 Mermaid 流程图先在浏览器中渲染，再连同代码、表格与文章结构复制到微信公众号编辑器。</p><div class="landing-actions"><a class="landing-button" href="../../?channel=wechat">打开微信转换器</a><a class="landing-button secondary" href="#workflow">查看操作步骤</a></div></div>
+            <div class="format-card" aria-label="技术 Markdown 示例"><div class="format-card-header"><i class="format-dot"></i><i class="format-dot"></i><i class="format-dot"></i><span>technical-article.md</span></div><pre>块公式：
+$$E = mc^2$$
+
+```mermaid
+graph LR
+  Markdown --&gt; 预览 --&gt; 微信
+```</pre></div>
+        </section>
+        <section class="landing-shell landing-section"><h2>为什么公式和 Mermaid 不能直接粘贴</h2><p class="section-intro">微信公众号编辑器不会把 Markdown 源码自动转换成数学公式或流程图。直接粘贴时，美元符号、反斜杠和 Mermaid 代码块可能仍以文本出现。</p><div class="feature-grid"><article class="feature-card"><h3>LaTeX 先渲染</h3><p>常见行内和块级公式通过 MathJax 转成视觉内容，再进入微信复制结果。</p></article><article class="feature-card"><h3>Mermaid 先成图</h3><p>流程图、时序图等 Mermaid 代码块先生成图表，避免把源码直接带进公众号。</p></article><article class="feature-card"><h3>同页检查其他格式</h3><p>在预览里一起检查标题、表格、代码高亮、图片和主题样式，减少平台内返工。</p></article></div></section>
+        <section id="workflow" class="landing-shell landing-section"><h2>从技术 Markdown 到微信公众号的四步</h2><div class="step-grid"><article class="step-card"><span class="step-number">1</span><h3>粘贴完整 Markdown</h3><p>保留公式定界符、Mermaid 围栏代码块、标题和正文结构。</p></article><article class="step-card"><span class="step-number">2</span><h3>选择 WeChat 渠道</h3><p>转换器会加载公式与图表渲染依赖，并生成适合微信渠道的预览。</p></article><article class="step-card"><span class="step-number">3</span><h3>逐项检查预览</h3><p>确认复杂公式、流程图节点、连线文字和代码块没有截断或溢出。</p></article></div><div class="step-grid" style="margin-top:18px"><article class="step-card"><span class="step-number">4</span><h3>复制并在平台校对</h3><p>点击“复制样式”，粘贴到公众号编辑器，再检查移动端宽度与最终样式。</p></article></div></section>
+        <section class="landing-shell landing-section"><h2>适合哪些技术文章</h2><p class="section-intro">这条流程适合需要同时保留数学表达、系统图和代码说明的文章。</p><div class="feature-grid"><article class="feature-card"><h3>研究与算法说明</h3><p>处理常见行内公式、块级公式和带上下标的数学表达。</p></article><article class="feature-card"><h3>系统与流程说明</h3><p>把 Mermaid 流程图、时序图和其他受支持图表放进同一篇预览。</p></article><article class="feature-card"><h3>工程教程</h3><p>公式、图表、表格和代码块可以在复制前一起检查，但复杂内容仍需最终校对。</p></article></div></section>
+        <section class="landing-shell landing-section"><div class="limit-box"><h2>使用前需要知道</h2><ul><li>渲染结果取决于有效的 LaTeX 与 Mermaid 语法；源代码有误时应先修正。</li><li>复杂或超宽图表在手机屏幕上可能难以阅读，应在公众号预览中检查。</li><li>转换器生成可复制的视觉结果，不会替你登录或发布到微信公众号。</li><li>正式发布前仍应在公众号编辑器和移动端预览中完成最终校对。</li></ul></div></section>
+        <section class="landing-shell landing-section"><h2>常见问题</h2><div class="faq-list" id="faq"><details><summary>Markdown 公式会以源码粘贴到公众号吗？</summary><p>在微信渠道预览中，常见 LaTeX 公式会先通过 MathJax 渲染，再作为视觉内容进入复制结果；应在发布前检查复杂公式。</p></details><details><summary>支持行内公式和块级公式吗？</summary><p>支持常见的行内和块级 LaTeX 写法。语法错误或非常复杂的宏可能无法按预期渲染，需要在预览中逐项确认。</p></details><details><summary>Mermaid 会保留为可编辑源码吗？</summary><p>不会。Mermaid 代码块会先渲染为图表，复制结果使用渲染后的视觉内容，而不是把 Mermaid 源码直接粘贴到公众号。</p></details><details><summary>超宽流程图在手机上怎么办？</summary><p>应减少节点文字、拆分图表或调整方向，并在微信公众号移动端预览中确认可读性后再发布。</p></details><details><summary>使用公式和 Mermaid 需要 API Key 吗？</summary><p>不需要。Markdown 排版、公式与 Mermaid 渲染在浏览器页面中完成；只有可选的翻译或 AI 生成功能需要用户自己的 OpenRouter 配置。</p></details><details><summary>文章内容会自动上传或发布吗？</summary><p>不会。工具在当前浏览器页面中处理你粘贴的内容，由你复制、校对并发布到微信公众号。</p></details></div></section>
+        <section class="landing-shell landing-cta"><h2>开始整理技术 Markdown</h2><p>先检查公式和图表，再复制到微信公众号。</p><a class="landing-button" href="../../?channel=wechat">打开微信转换器</a></section>
+    </main>
+    <footer class="landing-shell landing-footer"><span>Markdown Publishing Toolkit</span><span><a href="../">微信排版指南</a> · <a href="../obsidian/">Obsidian 指南</a> · <a href="../../">返回转换器</a> · <a href="https://github.com/LizabethLi/markdown-to-wechat-converter">GitHub</a></span></footer>
+</body>
+</html>
