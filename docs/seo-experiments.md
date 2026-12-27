@@ -52,7 +52,8 @@ The product interface, formatter behavior, publishing output, and core call func
 
 - **Start date:** 2026-12-28 (Asia/Shanghai)
 - **First evaluation:** 2027-01-04
-- **Status:** preparing deployment
+- **Status:** deployed; first submission accepted
+- **Deployment:** PR [#30](https://github.com/LizabethLi/markdown-to-wechat-converter/pull/30), merge commit `9540371d81f188e3c0443a4cf6c835a8b87b06fe`; GitHub Pages reported `built` for that exact commit. The public key, sitemap, Obsidian guide, and math/Mermaid guide returned HTTP 200, and the IndexNow endpoint accepted all eight canonical URLs with HTTP 202 on 2026-12-28.
 - **Hypothesis:** Publishing a project-scoped IndexNow verification key and submitting every canonical sitemap URL will shorten discovery time for new and updated guides on Bing and other participating engines without changing visible product behavior.
 - **Evidence before change:** A live exact-phrase search for the Obsidian-to-WeChat topic returned the project homepage but not the dedicated `/wechat/obsidian/` guide; a broader WeChat query returned the homepage and Substack guide. The site had no IndexNow key or submission tool. No Search Console data, so no claims are made about Google indexing, queries, rankings, impressions, or clicks.
 - **Change:** Add one public IndexNow key file scoped to `/markdown-to-wechat-converter/`, add a deterministic script that parses canonical URLs from `sitemap.xml`, validates that every URL remains inside the project prefix, and submits the batch to the public IndexNow endpoint. Add a regression test for the key, scope, key location, and full URL set. Do not change `/`, application JavaScript, styles, formatters, editor behavior, publishing output, or core call functions.
