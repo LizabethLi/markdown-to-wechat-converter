@@ -12,6 +12,7 @@ Markdown Publishing Toolkit 是免费的浏览器排版工具，把 Markdown 转
 
 - [wechat](https://lizabethli.github.io/markdown-to-wechat-converter/wechat/)
 - [wechat/obsidian](https://lizabethli.github.io/markdown-to-wechat-converter/wechat/obsidian/)
+- [wechat/math-mermaid](https://lizabethli.github.io/markdown-to-wechat-converter/wechat/math-mermaid/)
 - [substack](https://lizabethli.github.io/markdown-to-wechat-converter/substack/)
 - [linkedin](https://lizabethli.github.io/markdown-to-wechat-converter/linkedin/)
 - [x-article-thread](https://lizabethli.github.io/markdown-to-wechat-converter/x-article-thread/)
