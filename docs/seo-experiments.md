@@ -47,3 +47,17 @@ The product interface, formatter behavior, publishing output, and core call func
 - **Success signal:** At least one qualified organic or AI-assisted landing on the new page with engagement or a downstream product event, while the existing `/wechat/` page and converter remain healthy. Treat the first week as directional and review four weeks before claiming causal impact.
 - **Rollback conditions:** Broken public resources, invalid structured data, unsupported capability claims, irrelevant traffic sustained across the four-week window, or any converter regression.
 - **Excluded from attribution:** Traffic before the deployment timestamp, localhost or non-production hosts, direct traffic without campaign attribution, and unrelated product releases.
+
+## Experiment 004 — IndexNow active discovery
+
+- **Start date:** 2026-12-28 (Asia/Shanghai)
+- **First evaluation:** 2027-01-04
+- **Status:** preparing deployment
+- **Hypothesis:** Publishing a project-scoped IndexNow verification key and submitting every canonical sitemap URL will shorten discovery time for new and updated guides on Bing and other participating engines without changing visible product behavior.
+- **Evidence before change:** A live exact-phrase search for the Obsidian-to-WeChat topic returned the project homepage but not the dedicated `/wechat/obsidian/` guide; a broader WeChat query returned the homepage and Substack guide. The site had no IndexNow key or submission tool. No Search Console data, so no claims are made about Google indexing, queries, rankings, impressions, or clicks.
+- **Change:** Add one public IndexNow key file scoped to `/markdown-to-wechat-converter/`, add a deterministic script that parses canonical URLs from `sitemap.xml`, validates that every URL remains inside the project prefix, and submits the batch to the public IndexNow endpoint. Add a regression test for the key, scope, key location, and full URL set. Do not change `/`, application JavaScript, styles, formatters, editor behavior, publishing output, or core call functions.
+- **Primary measures:** Successful IndexNow API acceptance; Bing organic sessions and engaged sessions landing on `/wechat/obsidian/` or `/wechat/math-mermaid/`; appearance of those exact canonical URLs in independent search checks.
+- **Secondary measures:** Organic sessions and downstream `markdown_entered`, `preview_generated`, and `copy_success` users across the submitted canonical pages.
+- **Success signal:** At least one dedicated guide becomes independently discoverable or receives a qualified Bing-organic landing within four weeks, with no crawl or canonical regressions. API acceptance confirms submission, not indexing or ranking.
+- **Rollback conditions:** Key verification failure, out-of-scope URL submission, malformed sitemap parsing, search-engine rejection caused by the integration, or any public resource regression.
+- **Excluded from attribution:** Google results, direct traffic, localhost or non-production hosts, unrelated releases, and traffic before the first accepted submission.

@@ -54,3 +54,14 @@ test('public Markdown links stay within existing canonical resources', () => {
         }
     }
 });
+
+const indexNowKey = '03aed373ab1dd83cd5e5a640b32e1ee9';
+
+test('IndexNow submission is scoped to canonical project URLs', () => {
+    assert.equal(read(`${indexNowKey}.txt`).trim(), indexNowKey);
+    const payload = JSON.parse(execFileSync('python3', ['scripts/submit-indexnow.py', '--dry-run'], {cwd:root, encoding:'utf8'}));
+    assert.equal(payload.host, 'lizabethli.github.io');
+    assert.equal(payload.key, indexNowKey);
+    assert.equal(payload.keyLocation, `${base}${indexNowKey}.txt`);
+    assert.deepEqual(payload.urlList, pages.map(page => base + page));
+});
