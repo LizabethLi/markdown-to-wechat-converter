@@ -56,6 +56,11 @@ test('public Markdown links stay within existing canonical resources', () => {
 });
 
 const indexNowKey = '03aed373ab1dd83cd5e5a640b32e1ee9';
+const googleVerificationFile = 'googlebb405e70982fcc02.html';
+
+test('Google Search Console verification file is deployable', () => {
+    assert.equal(read(googleVerificationFile).trim(), `google-site-verification: ${googleVerificationFile}`);
+});
 
 test('IndexNow submission is scoped to canonical project URLs', () => {
     assert.equal(read(`${indexNowKey}.txt`).trim(), indexNowKey);
